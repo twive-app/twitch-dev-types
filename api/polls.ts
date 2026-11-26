@@ -1,7 +1,9 @@
-import type {APIPaginatedResponse, APIResponse, RESTPaginationRequestParams} from "./common";
+import type {RESTPaginatedResponseBody, RESTResponseBody, RESTPaginationQueryParams} from "./common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-polls
+ * The poll's status.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/polls#get-polls
  */
 export enum APIPollStatus {
     /**
@@ -31,7 +33,9 @@ export enum APIPollStatus {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-polls
+ * A choice that viewers can choose from.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/polls#get-polls
  */
 export interface APIPollChoice {
     /**
@@ -52,14 +56,12 @@ export interface APIPollChoice {
      * The number of votes cast using Channel Points.
      */
     channel_points_votes: number;
-    /**
-     * @deprecated
-     */
-    bits_votes: number;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-polls
+ * An item in the list of polls.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/polls#get-polls
  */
 export interface APIPoll {
     /**
@@ -91,14 +93,6 @@ export interface APIPoll {
      */
     choices: APIPollChoice[];
     /**
-     * @deprecated
-     */
-    bits_voting_enabled: boolean;
-    /**
-     * @deprecated
-     */
-    bits_per_vote: number;
-    /**
      * A Boolean value that indicates whether viewers may cast additional votes using Channel Points.
      *
      * @remarks For information about Channel Points, see {@link https://help.twitch.tv/s/article/channel-points-guide
@@ -124,26 +118,31 @@ export interface APIPoll {
     /**
      * The UTC date and time (in RFC3339 format) of when the poll ended.
      *
-     * @remarks If status is ACTIVE, this field is set to null.
+     * @remarks If `status` is ACTIVE, the object doesn't include this field.
      */
-    ended_at: string|null;
+    ended_at?: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-polls
+ * The query parameters for the *Get Polls* endpoint.
+ *
+ * @remarks Gets a list of polls that the broadcaster created.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/polls#get-polls
  */
-export interface RESTGetPollsRequestParams extends RESTPaginationRequestParams {
+export interface RESTGetPollsQueryParams extends RESTPaginationQueryParams {
     /**
      * The ID of the broadcaster that created the polls.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the user access token.
      */
     broadcaster_id: string;
     /**
      * A list of IDs that identify the polls to return.
      *
      * @remarks To specify more than one ID, include this parameter for each poll you want to get.
-     * For example, `id=1234&id=5678`. You may specify a maximum of 20 IDs.
+     * For example, `id=1234&id=5678`.
+     * You may specify a maximum of 20 IDs.
      * Specify this parameter only if you want to filter the list that the request returns.
      * The endpoint ignores duplicate IDs and those not owned by this broadcaster.
      */
@@ -151,12 +150,20 @@ export interface RESTGetPollsRequestParams extends RESTPaginationRequestParams {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-polls
+ * A list of polls.
+ *
+ * @remarks The polls are returned in descending order of start time unless you specify IDs in the request, in which
+ * case they're returned in the same order as you passed them in the request.
+ * The list is empty if the broadcaster hasn't created polls.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/polls#get-polls
  */
-export interface RESTGetPollsResponse extends APIPaginatedResponse<APIPoll> {}
+export interface RESTGetPollsResponseBody extends RESTPaginatedResponseBody<APIPoll> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#create-poll
+ * A choice that viewers may choose from.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/polls#create-poll
  */
 export interface RESTPostPollChoiceRequestBodyParam {
     /**
@@ -168,19 +175,23 @@ export interface RESTPostPollChoiceRequestBodyParam {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#create-poll
+ * The request body for the *Create Poll* endpoint.
+ *
+ * @remarks Creates a poll that viewers in the broadcaster's channel can vote on.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/polls#create-poll
  */
 export interface RESTPostPollRequestBody {
     /**
-     * The ID of the broadcaster that’s running the poll.
+     * The ID of the broadcaster that's running the poll.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the user access token.
      */
     broadcaster_id: string;
     /**
-     * The question that viewers will vote on. For example, `What game should I play next?`
+     * The question that viewers will vote on.
      *
-     * @remarks The question may contain a maximum of 60 characters.
+     * @remarks For example, *What game should I play next?* The question may contain a maximum of 60 characters.
      */
     title: string;
     /**
@@ -198,29 +209,35 @@ export interface RESTPostPollRequestBody {
     /**
      * A Boolean value that indicates whether viewers may cast additional votes using Channel Points.
      *
-     * @remarks If **true**, the viewer may cast more than one vote but each additional vote costs the number
-     * of Channel Points specified in `channel_points_per_vote`. The default is **false**
-     * (viewers may cast only one vote). For information about Channel Points, see
-     * {@link https://help.twitch.tv/s/article/channel-points-guide Channel Points Guide}.
+     * @remarks If **true**, the viewer may cast more than one vote but each additional vote costs the number of Channel
+     * Points specified in *channel_points_per_vote*.
+     * The default is **false** (viewers may cast only one vote).
+     * For information about Channel Points, see {@link https://help.twitch.tv/s/article/channel-points-guide Channel
+     * Points Guide}.
      */
     channel_points_voting_enabled?: boolean;
     /**
      * The number of points that the viewer must spend to cast one additional vote.
      *
-     * @remarks The minimum is 1 and the maximum is 1000000. Set only if `channel_points_voting_enabled` is true.
+     * @remarks The minimum is 1 and the maximum is 1000000.
+     * Set only if *channel_points_voting_enabled* is **true**.
      */
     channel_points_per_vote?: number;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#create-poll
+ * A list that contains the single poll that you created.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/polls#create-poll
  */
-export interface RESTPostPollResponse extends APIResponse<APIPoll> {}
+export interface RESTPostPollResponseBody extends RESTResponseBody<APIPoll> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#end-poll
+ * The status to set the poll to.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/polls#end-poll
  */
-export enum RESTPatchPollStatusRequestParam {
+export enum RESTPatchPollStatusRequestBodyParam {
     /**
      * Ends the poll before the poll is scheduled to end. The poll remains publicly visible.
      */
@@ -228,30 +245,36 @@ export enum RESTPatchPollStatusRequestParam {
     /**
      * Ends the poll before the poll is scheduled to end, and then archives it so it's no longer publicly visible.
      */
-    Achieved = "ACHIEVED",
+    Archived = "ARCHIVED",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#end-poll
+ * The request body for the *End Poll* endpoint.
+ *
+ * @remarks Ends an active poll.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/polls#end-poll
  */
-export interface RESTPatchPollRequestParams {
+export interface RESTPatchPollRequestBody {
     /**
-     * The ID of the broadcaster that’s running the poll.
+     * The ID of the broadcaster that's running the poll.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the user access token.
      */
     broadcaster_id: string;
     /**
-     * The ID of the poll to end.
+     * The ID of the poll to update.
      */
     id: string;
     /**
      * The status to set the poll to.
      */
-    status: RESTPatchPollStatusRequestParam;
+    status: RESTPatchPollStatusRequestBodyParam;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#end-poll
+ * A list that contains the poll that you ended.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/polls#end-poll
  */
-export interface RESTPatchPollResponse extends APIResponse<APIPoll> {}
+export interface RESTPatchPollResponseBody extends RESTResponseBody<APIPoll> {}

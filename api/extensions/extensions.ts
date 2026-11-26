@@ -1,7 +1,9 @@
-import type {APIResponse} from "../common";
+import type {RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extensions
+ * The location of where the extension's configuration is stored.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
 export enum APIExtensionConfigurationLocation {
     /**
@@ -19,22 +21,54 @@ export enum APIExtensionConfigurationLocation {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extensions
+ * The extension's state.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
 export enum APIExtensionState {
+    /**
+     * The extension was approved.
+     */
     Approved = "Approved",
+    /**
+     * The extension's assets were uploaded.
+     */
     AssetsUploaded = "AssetsUploaded",
+    /**
+     * The extension was deleted.
+     */
     Deleted = "Deleted",
+    /**
+     * The extension is deprecated.
+     */
     Deprecated = "Deprecated",
+    /**
+     * The extension is in review.
+     */
     InReview = "InReview",
+    /**
+     * The extension is in testing.
+     */
     InTest = "InTest",
+    /**
+     * The extension is waiting for an action of the developer.
+     */
     PendingAction = "PendingAction",
+    /**
+     * The extension was rejected.
+     */
     Rejected = "Rejected",
+    /**
+     * The extension is released.
+     */
     Released = "Released",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extensions
+ * Indicates whether the extension can view the user's subscription level on the channel that the extension is installed
+ * on.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
 export enum APIExtensionSubscriptionsSupportLevel {
     /**
@@ -48,7 +82,9 @@ export enum APIExtensionSubscriptionsSupportLevel {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extensions
+ * Describes how the extension is displayed on mobile devices.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
 export interface APIExtensionMobileView {
     /**
@@ -60,7 +96,9 @@ export interface APIExtensionMobileView {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extensions
+ * Describes how the extension is rendered if the extension may be activated as a panel extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
 export interface APIExtensionPanelView {
     /**
@@ -78,22 +116,9 @@ export interface APIExtensionPanelView {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extensions
- */
-export interface APIExtensionVideoOverlayView {
-    /**
-     * The HTML file that is shown to viewers on the channel page when the extension is activated on the Video -
-     * Overlay slot.
-     */
-    viewer_url: string;
-    /**
-     * A Boolean value that determines whether the extension can link to non-Twitch domains.
-     */
-    can_link_external_content: boolean;
-}
-
-/**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extensions
+ * Describes how the extension is rendered if the extension may be activated as a video-component extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
 export interface APIExtensionComponentView {
     /**
@@ -114,7 +139,7 @@ export interface APIExtensionComponentView {
     /**
      * A Boolean value that determines whether to apply CSS zoom.
      *
-     * @remakrs If **true**, a CSS zoom is applied such that the size of the extension is variable but the inner
+     * @remarks If **true**, a CSS zoom is applied such that the size of the extension is variable but the inner
      * dimensions are fixed based on Scale Pixels. This allows your extension to render as if it is of fixed width
      * and height. If **false**, the inner dimensions of the extension iframe are variable, meaning your extension must
      * implement responsiveness.
@@ -125,7 +150,7 @@ export interface APIExtensionComponentView {
      *
      * @remarks This value is ignored if `autoscale` is **false**.
      */
-    scale_pixels?: boolean;
+    scale_pixels?: number;
     /**
      * The height as a percent of the maximum height of a video component extension. Values are between 1% - 100%.
      */
@@ -134,12 +159,34 @@ export interface APIExtensionComponentView {
      * A Boolean value that determines whether the extension can link to non-Twitch domains.
      */
     can_link_external_content: boolean;
+    /**
+     * @deprecated
+     */
+    aspect_width?: number;
+    /**
+     * @deprecated
+     */
+    aspect_height?: number;
+    /**
+     * @deprecated
+     */
+    size?: number;
+    /**
+     * @deprecated
+     */
+    zoom?: boolean;
+    /**
+     * @deprecated
+     */
+    zoom_pixels?: number;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extensions
+ * Describes how the extension is rendered if the extension may be activated as a video-overlay extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
-export interface APIExtensionConfigView {
+export interface APIExtensionView {
     /**
      * The HTML file shown to broadcasters while they are configuring your extension within the Extension Manager.
      */
@@ -151,7 +198,9 @@ export interface APIExtensionConfigView {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extensions
+ * Describes all views-related information such as how the extension is displayed on mobile devices.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
 export interface APIExtensionViews {
     /**
@@ -165,7 +214,7 @@ export interface APIExtensionViews {
     /**
      * Describes how the extension is rendered if the extension may be activated as a video-overlay extension.
      */
-    video_overlay: APIExtensionVideoOverlayView;
+    video_overlay: APIExtensionView;
     /**
      * Describes how the extension is rendered if the extension may be activated as a video-component extension.
      */
@@ -174,11 +223,20 @@ export interface APIExtensionViews {
      * Describes the view that is shown to broadcasters while they are configuring your extension within the Extension
      * Manager.
      */
-    config: APIExtensionConfigView;
+    config: APIExtensionView;
+    /**
+     * Describes the view that is shown to broadcasters in the Live module of the dashboard.
+     *
+     * @remarks The `viewer_url` is used for actions that broadcasters take while the extension is active,
+     * such as creating a new poll.
+     */
+    live_config: APIExtensionView;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extensions
+ * Specified extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
 export interface APIExtension {
     /**
@@ -296,31 +354,13 @@ export interface APIExtension {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extensions
+ * The query parameters for the *Get Extensions* endpoint.
+ *
+ * @remarks Gets information about an extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
-export interface RESTGetExtensionsRequestParams {
-    /**
-     * The ID of the extension to get.
-     */
-    extension_id: string;
-    /**
-     * The version of the extension to get.
-     * 
-     * @remarks If not specified, it returns the latest, released version.
-     * If you don’t have a released version, you must specify a version; otherwise, the list is empty.
-     */
-    extension_version?: string;
-}
-
-/**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extensions
- */
-export interface RESTGetExtensionsResponse extends APIResponse<APIExtension> {}
-
-/**
- * @see https://dev.twitch.tv/docs/api/reference/#get-released-extensions
- */
-export interface RESTGetReleasedExtensionsRequestParams {
+export interface RESTGetExtensionsQueryParams {
     /**
      * The ID of the extension to get.
      */
@@ -328,12 +368,43 @@ export interface RESTGetReleasedExtensionsRequestParams {
     /**
      * The version of the extension to get.
      *
-     * @remarks If not specified, it returns the latest version.
+     * @remarks If not specified, it returns the released version.
+     * If the extension doesn't have a released version, you must specify a version; otherwise, the request fails with
+     * 404 Not Found.
      */
     extension_version?: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-released-extensions
+ * A list that contains the specified extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
-export interface RESTGetReleasedExtensionsResponse extends APIResponse<APIExtension> {}
+export interface RESTGetExtensionsResponseBody extends RESTResponseBody<APIExtension> {}
+
+/**
+ * The query parameters for the *Get Released Extensions* endpoint.
+ *
+ * @remarks Gets information about a released extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-released-extensions
+ */
+export interface RESTGetReleasedExtensionsQueryParams {
+    /**
+     * The ID of the extension to get.
+     */
+    extension_id: string;
+    /**
+     * The version of the extension to get.
+     *
+     * @remarks If not specified, it returns the released version.
+     */
+    extension_version?: string;
+}
+
+/**
+ * A list that contains the specified extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-released-extensions
+ */
+export interface RESTGetReleasedExtensionsResponseBody extends RESTResponseBody<APIExtension> {}

@@ -1,13 +1,18 @@
-import type {APIResponse} from "../common";
+import type {RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-users
+ * The type of user.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-users
  */
 export enum APIUserType {
     /**
      * Twitch administrator
      */
     Admin = "admin",
+    /**
+     * A Twitch global moderator.
+     */
     GlobalMod = "global_mod",
     /**
      * Twitch staff
@@ -20,7 +25,9 @@ export enum APIUserType {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-users
+ * The type of broadcaster.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-users
  */
 export enum APIBroadcasterType {
     /**
@@ -38,7 +45,9 @@ export enum APIBroadcasterType {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-users
+ * An item in the list of users.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-users
  */
 export interface APIUser {
     /**
@@ -74,6 +83,8 @@ export interface APIUser {
      */
     offline_image_url: string;
     /**
+     * The number of times the user's channel has been viewed.
+     *
      * @deprecated Any data in this field is not valid and should not be used.
      */
     view_count: number;
@@ -94,44 +105,62 @@ export interface APIUser {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-users
+ * The query parameters for the *Get Users* endpoint.
+ *
+ * @remarks Gets information about one or more users.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-users
  */
-export interface RESTGetUsersRequestParams {
+export interface RESTGetUsersQueryParams {
     /**
      * The ID of the user to get.
      *
-     * @remarks To specify more than one user, include the id parameter for each user to get.
-     * For example, `id=1234&id=5678`. The maximum number of IDs you may specify is 100.
+     * @remarks To specify more than one user, include the *id* parameter for each user to get.
+     * For example, `id=1234&id=5678`.
+     * The maximum number of IDs you may specify is 100.
      */
     id?: string;
     /**
      * The login name of the user to get.
      *
-     * @remarks To specify more than one user, include the login parameter for each user to get.
-     * For example, `login=foo&login=bar`. The maximum number of login names you may specify is 100.
+     * @remarks To specify more than one user, include the *login* parameter for each user to get.
+     * For example, `login=foo&login=bar`.
+     * The maximum number of login names you may specify is 100.
      */
     login?: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-users
+ * The list of users.
+ *
+ * @remarks The list doesn't include deleted or suspended accounts.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-users
  */
-export interface RESTGetUsersResponse extends APIResponse<APIUser> {}
+export interface RESTGetUsersResponseBody extends RESTResponseBody<APIUser> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-user
+ * The query parameters for the *Update User* endpoint.
+ *
+ * @remarks Updates the specified user's information.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#update-user
  */
-export interface RESTPutUserRequestParams {
+export interface RESTPutUserQueryParams {
     /**
-     * The string to update the channel’s description to.
+     * The string to update the channel's description to.
      *
      * @remarks The description is limited to a maximum of 300 characters.
-     * To remove the description, specify this parameter but don’t set its value (for example, `?description=`).
+     * Before it checks the length and saves the description, the API removes line breaks and replaces each `<` and `>`
+     * with `&lt;` and `&gt;`.
+     * To remove the description, specify this parameter but don't set its value (for example, `?description=`).
      */
     description?: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-user
+ * A list contains the single user that you updated.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#update-user
  */
-export interface RESTPutUserResponse extends APIResponse<APIUser> {}
+export interface RESTPutUserResponseBody extends RESTResponseBody<APIUser> {}

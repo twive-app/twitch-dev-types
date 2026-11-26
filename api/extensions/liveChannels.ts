@@ -1,7 +1,9 @@
-import type {APIPaginatedResponse, RESTPaginationRequestParams} from "../common";
+import type {RESTPaginatedResponseBody, RESTPaginationQueryParams} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extension-live-channels
+ * An item in the list of broadcasters that are streaming live and that have installed or activated the extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-live-channels
  */
 export interface APIExtensionLiveChannel {
     /**
@@ -27,16 +29,24 @@ export interface APIExtensionLiveChannel {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extension-live-channels
+ * The query parameters for the *Get Extension Live Channels* endpoint.
+ *
+ * @remarks Gets a list of broadcasters that are streaming live and have installed or activated the extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-live-channels
  */
-export interface RESTGetExtensionLiveChannelsRequestParams extends RESTPaginationRequestParams {
+export interface RESTGetExtensionLiveChannelsQueryParams extends RESTPaginationQueryParams {
     /**
      * The ID of the extension to get.
+     *
+     * @remarks Returns the list of broadcasters that are live and that have installed or activated this extension.
      */
     extension_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extension-live-channels
+ * The list of broadcasters that are streaming live and that have installed or activated the extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-live-channels
  */
-export interface RESTGetExtensionLiveChannelsResponse extends APIPaginatedResponse<APIExtensionLiveChannel> {}
+export interface RESTGetExtensionLiveChannelsResponseBody extends RESTPaginatedResponseBody<APIExtensionLiveChannel> {}

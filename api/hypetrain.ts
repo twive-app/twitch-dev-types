@@ -1,7 +1,9 @@
-import type {APIResponse} from "./common";
+import type {RESTResponseBody} from "./common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-hype-train-status
+ * The contribution method used.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/hype-train#get-hype-train-status
  */
 export enum APIHypeTrainContributionType {
     /**
@@ -19,16 +21,29 @@ export enum APIHypeTrainContributionType {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-hype-train-status
+ * The type of the Hype Train.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/hype-train#get-hype-train-status
  */
 export enum APIHypeTrainType {
+    /**
+     * A Treasure Train.
+     */
     Treasure = "treasure",
+    /**
+     * A Golden Kappa Train.
+     */
     GoldenKappa = "golden_kappa",
+    /**
+     * A regular Hype Train.
+     */
     Regular = "regular",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-hype-train-status
+ * A broadcaster participating in the shared Hype Train.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/hype-train#get-hype-train-status
  */
 export interface APIHypeTrainSharedTrainParticipant {
     /**
@@ -46,7 +61,9 @@ export interface APIHypeTrainSharedTrainParticipant {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-hype-train-status
+ * The contributors with the most points contributed.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/hype-train#get-hype-train-status
  */
 export interface APIHypeTrainContribution {
     /**
@@ -72,7 +89,9 @@ export interface APIHypeTrainContribution {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-hype-train-status
+ * An object describing the current Hype Train.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/hype-train#get-hype-train-status
  */
 export interface APICurrentHypeTrain {
     /**
@@ -141,7 +160,9 @@ export interface APICurrentHypeTrain {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-hype-train-status
+ * An object with information about the channel's Hype Train records.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/hype-train#get-hype-train-status
  */
 export interface APIHypeTrainAllTimeHigh {
     /**
@@ -159,7 +180,9 @@ export interface APIHypeTrainAllTimeHigh {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-hype-train-status
+ * Information related to the channel's Hype Train.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/hype-train#get-hype-train-status
  */
 export interface APIHypeTrainStatus {
     /**
@@ -183,9 +206,13 @@ export interface APIHypeTrainStatus {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-hype-train-status
+ * The query parameters for the *Get Hype Train Status* endpoint.
+ *
+ * @remarks Get the status of a Hype Train for the specified broadcaster.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/hype-train#get-hype-train-status
  */
-export interface RESTGetHypeTrainStatusRequestParams {
+export interface RESTGetHypeTrainStatusQueryParams {
     /**
      * The User ID of the channel broadcaster.
      */
@@ -193,6 +220,8 @@ export interface RESTGetHypeTrainStatusRequestParams {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-hype-train-status
+ * A list that contains information related to the channel's Hype Train.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/hype-train#get-hype-train-status
  */
-export interface RESTGetHypeTrainStatusResponse extends APIResponse<APIHypeTrainStatus> {}
+export interface RESTGetHypeTrainStatusResponseBody extends RESTResponseBody<APIHypeTrainStatus> {}

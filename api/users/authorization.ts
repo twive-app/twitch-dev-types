@@ -1,7 +1,9 @@
-import type {APIResponse} from "../common";
+import type {RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-authorization-by-user
+ * An item in the list of users and their authorized scopes.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-authorization-by-user
  */
 export interface APIUserAuthorization {
     /**
@@ -20,22 +22,36 @@ export interface APIUserAuthorization {
      * An array of all the scopes the user has granted to the client ID.
      */
     scopes: string[];
+    /**
+     * A Boolean value that indicates whether the specified user has authorized this application.
+     */
+    has_authorized: boolean;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-authorization-by-user
+ * The query parameters for the *Get Authorization By User* endpoint.
+ *
+ * @remarks Gets the authorization scopes that the specified user has granted the application.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-authorization-by-user
  */
-export interface RESTGetAuthorizationByUserRequestParams {
+export interface RESTGetAuthorizationByUserQueryParams {
     /**
      * The ID of the user(s) you want to check authorization for.
      *
      * @remarks To specify more than one user, include the user_id parameter for each user to get.
-     * For example, `user_id=1234&user_id=5678`. The maximum number of IDs you may specify is 10.
+     * For example, `user_id=1234&user_id=5678`.
+     * The maximum number of IDs you may specify is 10.
      */
     user_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-authorization-by-user
+ * List of users and their authorized scopes.
+ *
+ * @remarks The list is in the same order as the *user_id* query parameters and doesn't include IDs that don't match a
+ * user.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-authorization-by-user
  */
-export interface RESTGetAuthorizationByUserResponse extends APIResponse<APIUserAuthorization> {}
+export interface RESTGetAuthorizationByUserResponseBody extends RESTResponseBody<APIUserAuthorization> {}

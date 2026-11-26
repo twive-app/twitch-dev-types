@@ -1,7 +1,9 @@
-import type {APIResponse} from "../common";
+import type {RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-guest-star-session
+ * Information about the guest's audio settings.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#get-guest-star-session
  */
 export interface APIGuestStarMediaSettings {
     /**
@@ -19,15 +21,23 @@ export interface APIGuestStarMediaSettings {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-guest-star-session
+ * A guest currently interacting with the Guest Star session.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#get-guest-star-session
  */
 export interface APIGuestStar {
     /**
-     * ID representing this guest’s slot assignment.
+     * ID representing this guest's slot assignment.
+     *
+     * @remarks Host is in slot "0", except when the user in *moderator_id* holds a guest slot in the session.
+     * Slots are then numbered from that guest's point of view, with the guest in slot "0".
+     * Guests are assigned the following consecutive IDs (e.g, "1", "2", "3", etc.).
+     * Screen Share is represented as a special guest with the ID "SCREENSHARE".
+     * The identifier here matches the ID referenced in browser source links used in broadcasting software.
      */
     slot_id: string;
     /**
-     * Flag determining whether the guest is visible in the browser source in the host’s streaming software.
+     * Flag determining whether the guest is visible in the browser source in the host's streaming software.
      */
     is_live: boolean;
     /**
@@ -35,15 +45,9 @@ export interface APIGuestStar {
      */
     user_id: string;
     /**
-     * Display name of the guest assigned to this slot.
-     */
-    user_display_name: string;
-    /**
-     * Login of the guest assigned to this slot.
-     */
-    user_login: string;
-    /**
-     * Value from 0 to 100 representing the host’s volume setting for this guest.
+     * Value from 0 to 200 representing the host's volume setting for this guest.
+     *
+     * @remarks The default is **100**.
      */
     volume: number;
     /**
@@ -51,17 +55,19 @@ export interface APIGuestStar {
      */
     assigned_at: string;
     /**
-     * Information about the guest’s audio settings.
+     * Information about the guest's audio settings.
      */
-    audio_settings: APIGuestStarMediaSettings;
+    audio: APIGuestStarMediaSettings;
     /**
-     * Information about the guest’s video settings.
+     * Information about the guest's video settings.
      */
-    video_settings: APIGuestStarMediaSettings;
+    video: APIGuestStarMediaSettings;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-guest-star-session
+ * Summary of the session details.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#get-guest-star-session
  */
 export interface APIGuestStarSession {
     /**
@@ -75,51 +81,71 @@ export interface APIGuestStarSession {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-guest-star-session
+ * The query parameters for the *Get Guest Star Session* endpoint.
+ *
+ * @remarks Gets information about an ongoing Guest Star session for a particular channel.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#get-guest-star-session
  */
-export interface RESTGetGuestStarSessionRequestParams {
+export interface RESTGetGuestStarSessionQueryParams {
     /**
      * ID for the user hosting the Guest Star session.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that has permission to moderate the broadcaster’s chat room.
-     * 
-     * @remarks ID must match the **user_id** in the authentication token.
+     * The ID of the broadcaster or a user that has permission to moderate the broadcaster's chat room.
+     *
+     * @remarks This ID must match the user ID in the user access token.
      */
     moderator_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-guest-star-session
+ * Summary of the session details.
+ *
+ * @remarks The list is empty if the broadcaster has no active session, or if the user in *moderator_id* isn't the
+ * broadcaster, a guest or invited user in the session, or one of the broadcaster's {@link
+ * https://help.twitch.tv/s/article/stream-together#settings Guest Star moderators}.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#get-guest-star-session
  */
-export interface RESTGetGuestStarSessionResponse extends APIResponse<APIGuestStarSession> {}
+export interface RESTGetGuestStarSessionResponseBody extends RESTResponseBody<APIGuestStarSession> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#create-guest-star-session
+ * The query parameters for the *Create Guest Star Session* endpoint.
+ *
+ * @remarks Programmatically creates a Guest Star session on behalf of the broadcaster.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#create-guest-star-session
  */
-export interface RESTPostGuestStarSessionRequestParams {
+export interface RESTPostGuestStarSessionQueryParams {
     /**
      * The ID of the broadcaster you want to create a Guest Star session for.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks Provided *broadcaster_id* must match the `user_id` in the authentication token.
      */
     broadcaster_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#create-guest-star-session
+ * Summary of the session details.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#create-guest-star-session
  */
-export interface RESTPostGuestStarSessionResponse extends APIResponse<APIGuestStarSession> {}
+export interface RESTPostGuestStarSessionResponseBody extends RESTResponseBody<APIGuestStarSession> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#end-guest-star-session
+ * The query parameters for the *End Guest Star Session* endpoint.
+ *
+ * @remarks Programmatically ends a Guest Star session on behalf of the broadcaster.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#end-guest-star-session
  */
-export interface RESTDeleteGuestStarSessionRequestParams {
+export interface RESTDeleteGuestStarSessionQueryParams {
     /**
      * The ID of the broadcaster you want to end a Guest Star session for.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks Provided *broadcaster_id* must match the `user_id` in the authentication token.
      */
     broadcaster_id: string;
     /**
@@ -129,6 +155,8 @@ export interface RESTDeleteGuestStarSessionRequestParams {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#end-guest-star-session
+ * Summary of the session details when the session was ended.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#end-guest-star-session
  */
-export interface RESTDeleteGuestStarSessionResponse extends APIResponse<APIGuestStarSession> {}
+export interface RESTDeleteGuestStarSessionResponseBody extends RESTResponseBody<APIGuestStarSession> {}

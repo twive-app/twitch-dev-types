@@ -1,7 +1,9 @@
-import type {APIPaginatedResponse, RESTPaginationRequestParams} from "../common";
+import type {RESTPaginatedResponseBody, RESTPaginationQueryParams} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-moderated-channels
+ * An item in the list of channels that the user has moderator privileges in.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-moderated-channels
  */
 export interface APIModeratedChannel {
     /**
@@ -19,18 +21,27 @@ export interface APIModeratedChannel {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-moderated-channels
+ * The query parameters for the *Get Moderated Channels* endpoint.
+ *
+ * @remarks Gets a list of channels that the specified user has moderator privileges in.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-moderated-channels
  */
-export interface RESTGetModeratedChannelsRequestParams extends RESTPaginationRequestParams {
+export interface RESTGetModeratedChannelsQueryParams extends RESTPaginationQueryParams {
     /**
-     * A user’s ID. Returns the list of channels that this user has moderator privileges in.
+     * A user's ID.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks Returns the list of channels that this user has moderator privileges in.
+     * This ID must match the user ID in the user OAuth token.
      */
     user_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-moderated-channels
+ * The list of channels that the user has moderator privileges in.
+ *
+ * @remarks The list doesn't include the user's own channel or channels that are deleted or suspended.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-moderated-channels
  */
-export interface RESTGetModeratedChannelsResponse extends APIPaginatedResponse<APIModeratedChannel> {}
+export interface RESTGetModeratedChannelsResponseBody extends RESTPaginatedResponseBody<APIModeratedChannel> {}

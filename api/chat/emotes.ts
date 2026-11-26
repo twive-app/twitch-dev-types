@@ -1,15 +1,25 @@
-import type {APIPaginatedResponse, APIResponse, RESTPaginationRequestParams} from "../common";
+import type {APIImageSet, RESTPaginatedResponseBody, RESTResponseBody, RESTPaginationQueryParams} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-global-emotes
+ * The background themes that the emote is available in.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-global-emotes
  */
 export enum APIEmoteTheme {
+    /**
+     * The emote image for a light background.
+     */
     Light = "light",
+    /**
+     * The emote image for a dark background.
+     */
     Dark = "dark",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-global-emotes
+ * The formats that the emote is available in.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-global-emotes
  */
 export enum APIEmoteFormat {
     /**
@@ -23,25 +33,9 @@ export enum APIEmoteFormat {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-global-emotes
- */
-export interface APIEmoteImages {
-    /**
-     * A URL to the small version (28px x 28px) of the emote.
-     */
-    url_1x: string;
-    /**
-     * A URL to the medium version (56px x 56px) of the emote.
-     */
-    url_2x: string;
-    /**
-     * A URL to the large version (112px x 112px) of the emote.
-     */
-    url_4x: string;
-}
-
-/**
- * @see https://dev.twitch.tv/docs/api/reference/#get-global-emotes
+ * The base fields of an emote.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-global-emotes
  */
 export interface APIBaseEmote {
     /**
@@ -74,25 +68,9 @@ export interface APIBaseEmote {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-channel-emotes
- */
-export enum APIChannelEmoteType {
-    /**
-     * A custom Bits tier emote.
-     */
-    Bitstier = "bitstier",
-    /**
-     * A custom follower emote.
-     */
-    Follower = "follower",
-    /**
-     * A custom subscriber emote.
-     */
-    Subscriptions = "subscriptions",
-}
-
-/**
- * @see https://dev.twitch.tv/docs/api/reference/#get-channel-emotes
+ * An item in the list of emotes that the specified broadcaster created.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-channel-emotes
  */
 export interface APIChannelEmote extends APIBaseEmote {
     /**
@@ -100,8 +78,9 @@ export interface APIChannelEmote extends APIBaseEmote {
      *
      * @remarks These image URLs always provide a static, non-animated emote image with a light background.
      * You should use the templated URL in the `template` field to fetch the image instead of using these URLs.
+     * The sizes are 28px x 28px (`url_1x`), 56px x 56px (`url_2x`) and 112px x 112px (`url_4x`).
      */
-    images: APIEmoteImages;
+    images: APIImageSet;
     /**
      * The subscriber tier at which the emote is unlocked.
      *
@@ -112,7 +91,7 @@ export interface APIChannelEmote extends APIBaseEmote {
     /**
      * The type of the emote.
      */
-    emote_type: APIChannelEmoteType;
+    emote_type: APIEmoteType;
     /**
      * An ID that identifies the emote set that the emote belongs to.
      */
@@ -120,9 +99,13 @@ export interface APIChannelEmote extends APIBaseEmote {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-channel-emotes
+ * The query parameters for the *Get Channel Emotes* endpoint.
+ *
+ * @remarks Gets the broadcaster's list of custom emotes.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-channel-emotes
  */
-export interface RESTGetChannelEmotesRequestRequestParams {
+export interface RESTGetChannelEmotesQueryParams {
     /**
      * An ID that identifies the broadcaster whose emotes you want to get.
      */
@@ -130,9 +113,13 @@ export interface RESTGetChannelEmotesRequestRequestParams {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-channel-emotes
+ * The list of emotes that the specified broadcaster created.
+ *
+ * @remarks If the broadcaster hasn't created custom emotes, the list is empty.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-channel-emotes
  */
-export interface RESTGetChannelEmotesResponse extends APIResponse<APIChannelEmote> {
+export interface RESTGetChannelEmotesResponseBody extends RESTResponseBody<APIChannelEmote> {
     /**
      * A templated URL.
      *
@@ -146,7 +133,9 @@ export interface RESTGetChannelEmotesResponse extends APIResponse<APIChannelEmot
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-global-emotes
+ * An item in the list of global emotes.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-global-emotes
  */
 export interface APIGlobalEmote extends APIBaseEmote {
     /**
@@ -154,14 +143,17 @@ export interface APIGlobalEmote extends APIBaseEmote {
      *
      * @remarks These image URLs always provide a static, non-animated emote image with a light background.
      * You should use the templated URL in the `template` field to fetch the image instead of using these URLs.
+     * The sizes are 28px x 28px (`url_1x`), 56px x 56px (`url_2x`) and 112px x 112px (`url_4x`).
      */
-    images: APIEmoteImages;
+    images: APIImageSet;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-global-emotes
+ * The list of global emotes.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-global-emotes
  */
-export interface RESTGetGlobalEmotesResponse extends APIResponse<APIGlobalEmote> {
+export interface RESTGetGlobalEmotesResponseBody extends RESTResponseBody<APIGlobalEmote> {
     /**
      * A templated URL.
      *
@@ -175,7 +167,9 @@ export interface RESTGetGlobalEmotesResponse extends APIResponse<APIGlobalEmote>
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-emote-sets
+ * An item in the list of emotes found in the specified emote sets.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-emote-sets
  */
 export interface APIEmoteSet extends APIBaseEmote {
     /**
@@ -183,12 +177,13 @@ export interface APIEmoteSet extends APIBaseEmote {
      *
      * @remarks These image URLs always provide a static, non-animated emote image with a light background.
      * You should use the templated URL in the `template` field to fetch the image instead of using these URLs.
+     * The sizes are 28px x 28px (`url_1x`), 56px x 56px (`url_2x`) and 112px x 112px (`url_4x`).
      */
-    images: APIEmoteImages;
+    images: APIImageSet;
     /**
      * The type of the emote.
      */
-    emote_type: APIChannelEmoteType;
+    emote_type: APIEmoteType;
     /**
      * An ID that identifies the emote set that the emote belongs to.
      */
@@ -200,9 +195,13 @@ export interface APIEmoteSet extends APIBaseEmote {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-emote-sets
+ * The query parameters for the *Get Emote Sets* endpoint.
+ *
+ * @remarks Gets emotes for one or more specified emote sets.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-emote-sets
  */
-export interface RESTGetEmoteSetsRequestParams {
+export interface RESTGetEmoteSetsQueryParams {
     /**
      * An ID that identifies the emote set to get.
      *
@@ -210,14 +209,24 @@ export interface RESTGetEmoteSetsRequestParams {
      * For example, `emote_set_id=1234&emote_set_id=5678`.
      * You may specify a maximum of 25 IDs.
      * The response contains only the IDs that were found and ignores duplicate IDs.
+     * To get emote set IDs, use the {@link https://dev.twitch.tv/docs/api/reference/chat#get-channel-emotes Get Channel
+     * Emotes}
+     * API.
      */
     emote_set_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-emote-sets
+ * The list of emotes found in the specified emote sets.
+ *
+ * @remarks The list is empty if none of the IDs were found.
+ * Emotes from the same set are listed together, but the sets aren't in any particular order and may not match the order
+ * of the IDs in the request.
+ * Each set contains one or more emoticons.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-emote-sets
  */
-export interface RESTGetEmoteSetsResponse extends APIResponse<APIEmoteSet> {
+export interface RESTGetEmoteSetsResponseBody extends RESTResponseBody<APIEmoteSet> {
     /**
      * A templated URL.
      *
@@ -231,9 +240,13 @@ export interface RESTGetEmoteSetsResponse extends APIResponse<APIEmoteSet> {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-user-emotes
+ * The type of an emote.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-channel-emotes
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-emote-sets
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-user-emotes
  */
-export enum APIUserEmoteType {
+export enum APIEmoteType {
     /**
      * No emote type was assigned to this emote.
      */
@@ -293,13 +306,15 @@ export enum APIUserEmoteType {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-user-emotes
+ * An emote that the user has access to.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-user-emotes
  */
 export interface APIUserEmote extends APIBaseEmote {
     /**
      * The type of emote.
      */
-    emote_type: APIUserEmoteType;
+    emote_type: APIEmoteType;
     /**
      * An ID that identifies the emote set that the emote belongs to.
      */
@@ -311,29 +326,37 @@ export interface APIUserEmote extends APIBaseEmote {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-user-emotes
+ * The query parameters for the *Get User Emotes* endpoint.
+ *
+ * @remarks Retrieves emotes available to the user across all channels.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-user-emotes
  */
-export interface RESTGetUserEmotesRequestParams extends RESTPaginationRequestParams {
+export interface RESTGetUserEmotesQueryParams extends RESTPaginationQueryParams {
     /**
-     * The ID of the user whose emotes you want to get.
+     * The ID of the user.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the user access token.
      */
     user_id: string;
     /**
      * The User ID of a broadcaster you wish to get follower emotes of.
      *
-     * @remarks Using this query parameter will guarantee inclusion of the broadcaster’s follower emotes in the
-     * response body. If the user specified in `user_id` is subscribed to the broadcaster specified, their follower
-     * emotes will appear in the response body regardless if this query parameter is used.
+     * @remarks Using this query parameter adds the broadcaster's follower emotes to the first page of results, if the
+     * user has access to them, for example, because the user follows the broadcaster.
+     * **Note:** The response includes a broadcaster's follower emotes only if you specify that broadcaster in this
+     * parameter.
+     * Subscribing to the broadcaster doesn't add them.
      */
     broadcaster_id?: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-user-emotes
+ * The response body of the *Get User Emotes* endpoint.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-user-emotes
  */
-export interface RESTGetUserEmotesResponse extends APIPaginatedResponse<APIUserEmote> {
+export interface RESTGetUserEmotesResponseBody extends RESTPaginatedResponseBody<APIUserEmote> {
     /**
      * A templated URL.
      *

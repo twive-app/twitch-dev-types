@@ -1,7 +1,9 @@
-import type {APIResponse} from "../common";
+import type {RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#check-automod-status
+ * An item in the list of messages and whether Twitch would approve them for chat.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#check-automod-status
  */
 export interface APIAutomodStatus {
     /**
@@ -19,33 +21,47 @@ export interface APIAutomodStatus {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#check-automod-status
+ * The query parameters for the *Check AutoMod Status* endpoint.
+ *
+ * @remarks Checks whether AutoMod would flag the specified message for review.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#check-automod-status
  */
-export interface RESTPostAutomodStatusRequestParams {
+export interface RESTPostAutomodStatusQueryParams {
     /**
      * The ID of the broadcaster whose AutoMod settings and list of blocked terms are used to check the message.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the access token.
      */
     broadcaster_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#check-automod-status
+ * A message to check.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#check-automod-status
  */
 export interface RESTPostAutomodStatusRequestBodyData {
     /**
      * A caller-defined ID used to correlate this message with the same message in the response.
+     *
+     * @remarks Use a unique ID for each message; if messages share an ID, only the last of them is checked.
      */
     msg_id: string;
     /**
      * The message to check.
+     *
+     * @remarks The message may contain a maximum of 500 characters.
      */
     msg_text: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#check-automod-status
+ * The request body for the *Check AutoMod Status* endpoint.
+ *
+ * @remarks Checks whether AutoMod would flag the specified message for review.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#check-automod-status
  */
 export interface RESTPostAutomodStatusRequestBody {
     /**
@@ -57,26 +73,42 @@ export interface RESTPostAutomodStatusRequestBody {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#check-automod-status
+ * The list of messages and whether Twitch would approve them for chat.
+ *
+ * @remarks The list is in no particular order.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#check-automod-status
  */
-export interface RESTPostAutomodStatusResponse extends APIResponse<APIAutomodStatus> {}
+export interface RESTPostAutomodStatusResponseBody extends RESTResponseBody<APIAutomodStatus> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#manage-held-automod-messages
+ * The action to take for the message.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#manage-held-automod-messages
  */
 export enum RESTPostAutomodMessageHeldActionRequestBodyParam {
+    /**
+     * Allows the message to be posted to the chat room.
+     */
     Allow = "ALLOW",
+    /**
+     * Denies the message, so it isn't posted to the chat room.
+     */
     Deny = "DENY",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#manage-held-automod-messages
+ * The request body for the *Manage Held AutoMod Messages* endpoint.
+ *
+ * @remarks Allow or deny the message that AutoMod flagged for review.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#manage-held-automod-messages
  */
 export interface RESTPostAutomodMessagesHeldRequestBody {
     /**
      * The moderator who is approving or denying the held message.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the access token.
      */
     user_id: string;
     /**
@@ -85,12 +117,16 @@ export interface RESTPostAutomodMessagesHeldRequestBody {
     msg_id: string;
     /**
      * The action to take for the message.
+     *
+     * @remarks The value is case-insensitive.
      */
     action: RESTPostAutomodMessageHeldActionRequestBodyParam;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-automod-settings
+ * An item in the list of AutoMod settings.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-automod-settings
  */
 export interface APIAutomodSettings {
     /**
@@ -142,44 +178,60 @@ export interface APIAutomodSettings {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-automod-settings
+ * The query parameters for the *Get AutoMod Settings* endpoint.
+ *
+ * @remarks Gets the broadcaster's AutoMod settings.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-automod-settings
  */
-export interface RESTGetAutomodSettingsRequestParams {
+export interface RESTGetAutomodSettingsQueryParams {
     /**
      * The ID of the broadcaster whose AutoMod settings you want to get.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that has permission to moderate the broadcaster’s chat room.
+     * The ID of the broadcaster or a user that has permission to moderate the broadcaster's chat room.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the user access token.
      */
     moderator_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-automod-settings
+ * The list of AutoMod settings.
+ *
+ * @remarks The list contains a single object that contains all the AutoMod settings.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-automod-settings
  */
-export interface RESTGetAutomodSettingsResponse extends APIResponse<APIAutomodSettings> {}
+export interface RESTGetAutomodSettingsResponseBody extends RESTResponseBody<APIAutomodSettings> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-automod-settings
+ * The query parameters for the *Update AutoMod Settings* endpoint.
+ *
+ * @remarks Updates the broadcaster's AutoMod settings.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#update-automod-settings
  */
-export interface RESTPutAutomodSettingsRequestParams {
+export interface RESTPutAutomodSettingsQueryParams {
     /**
      * The ID of the broadcaster whose AutoMod settings you want to update.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that has permission to moderate the broadcaster’s chat room.
+     * The ID of the broadcaster or a user that has permission to moderate the broadcaster's chat room.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the user access token.
      */
     moderator_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-automod-settings
+ * The request body for the *Update AutoMod Settings* endpoint.
+ *
+ * @remarks Updates the broadcaster's AutoMod settings.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#update-automod-settings
  */
 export interface RESTPutAutomodSettingsRequestBody {
     /**
@@ -213,7 +265,7 @@ export interface RESTPutAutomodSettingsRequestBody {
     /**
      * The AutoMod level for discrimination based on sexuality, sex, or gender.
      */
-    sexuality_sex_or_gender: number;
+    sexuality_sex_or_gender?: number;
     /**
      * The Automod level for profanity.
      */
@@ -221,6 +273,10 @@ export interface RESTPutAutomodSettingsRequestBody {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-automod-settings
+ * The list of AutoMod settings.
+ *
+ * @remarks The list contains a single object that contains all the AutoMod settings.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#update-automod-settings
  */
-export interface RESTPutAutomodSettingsResponse extends APIResponse<APIAutomodSettings> {}
+export interface RESTPutAutomodSettingsResponseBody extends RESTResponseBody<APIAutomodSettings> {}

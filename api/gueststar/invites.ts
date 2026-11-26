@@ -1,7 +1,9 @@
-import type {APIResponse} from "../common";
+import type {RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-guest-star-invites
+ * Status representing the invited user's join state.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#get-guest-star-invites
  */
 export enum APIGuestStarInviteStatus {
     /**
@@ -20,7 +22,9 @@ export enum APIGuestStarInviteStatus {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-guest-star-invites
+ * An item in the list of invite objects describing the invited users.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#get-guest-star-invites
  */
 export interface APIGuestStarInvite {
     /**
@@ -37,13 +41,13 @@ export interface APIGuestStarInvite {
     status: APIGuestStarInviteStatus;
     /**
      * Flag signaling that the invited user has chosen to disable their local video device.
-     * 
+     *
      * @remarks The user has hidden themselves, but they may choose to reveal their video feed upon joining the session.
      */
     is_video_enabled: boolean;
     /**
      * Flag signaling that the invited user has chosen to disable their local audio device.
-     * 
+     *
      * @remarks The user has muted themselves, but they may choose to unmute their audio feed upon joining the session.
      */
     is_audio_enabled: boolean;
@@ -58,17 +62,22 @@ export interface APIGuestStarInvite {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-guest-star-invites
+ * The query parameters for the *Get Guest Star Invites* endpoint.
+ *
+ * @remarks Provides the caller with a list of pending invites to a Guest Star session, including the invitee's ready
+ * status while joining the waiting room.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#get-guest-star-invites
  */
-export interface RESTGetGuestStarInvitesRequestParams {
+export interface RESTGetGuestStarInvitesQueryParams {
     /**
      * The ID of the broadcaster running the Guest Star session.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that has permission to moderate the broadcaster’s chat room.
+     * The ID of the broadcaster or a user that has permission to moderate the broadcaster's chat room.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the `user_id` in the user access token.
      */
     moderator_id: string;
     /**
@@ -78,22 +87,28 @@ export interface RESTGetGuestStarInvitesRequestParams {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-guest-star-invites
+ * A list of invite objects describing the invited users.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#get-guest-star-invites
  */
-export interface RESTGetGuestStarInvitesResponse extends APIResponse<APIGuestStarInvite> {}
+export interface RESTGetGuestStarInvitesResponseBody extends RESTResponseBody<APIGuestStarInvite> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#send-guest-star-invite
+ * The query parameters for the *Send Guest Star Invite* endpoint.
+ *
+ * @remarks Sends an invitation to a specified guest on behalf of the broadcaster for a Guest Star session in progress.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#send-guest-star-invite
  */
-export interface RESTPostGuestStarInviteRequestParams {
+export interface RESTPostGuestStarInviteQueryParams {
     /**
      * The ID of the broadcaster running the Guest Star session.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that has permission to moderate the broadcaster’s chat room.
+     * The ID of the broadcaster or a user that has permission to moderate the broadcaster's chat room.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the `user_id` in the user access token.
      */
     moderator_id: string;
     /**
@@ -107,17 +122,21 @@ export interface RESTPostGuestStarInviteRequestParams {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#delete-guest-star-invite
+ * The query parameters for the *Delete Guest Star Invite* endpoint.
+ *
+ * @remarks Revokes a previously sent invite for a Guest Star session.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/guest-star#delete-guest-star-invite
  */
-export interface RESTDeleteGuestStarInviteRequestParams {
+export interface RESTDeleteGuestStarInviteQueryParams {
     /**
      * The ID of the broadcaster running the Guest Star session.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that has permission to moderate the broadcaster’s chat room.
+     * The ID of the broadcaster or a user that has permission to moderate the broadcaster's chat room.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the `user_id` in the user access token.
      */
     moderator_id: string;
     /**
