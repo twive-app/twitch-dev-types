@@ -19,8 +19,10 @@ The project is organized into the following three main directories:
     ...
 ```
 
-`api` - This directory contains all types and interfaces related to [Twitch API Endpoints](https://dev.twitch.tv/docs/api/reference/), organized 
-by the *Resource* type (e.g., Chat, Moderation, Streams).
+`api` - This directory contains all types and interfaces related to [Twitch API Endpoints](https://dev.twitch.tv/docs/api/reference/).
+Every category page of the API reference (e.g., Chat, Moderation, Streams) maps to either a single file
+(`api/<category>.ts`, e.g. `raids.ts`) or – when the category covers several (sub-)resources – a folder
+(`api/<category>/`) with one file per (sub-)resource.
 
 `authentication` - This directory contains all types and interfaces related to [Twitch Authentication](https://dev.twitch.tv/docs/authentication/), 
 such as OAuth scopes.
@@ -66,11 +68,14 @@ The exported types and interfaces are separated into four main parts:
 
 - Everything exported with the `REST` prefix represents a payload that is related to the **Twitch REST API**.
     - The following represents the structure: 
-    `REST<HttpMethod><Type><Request(Body|Params|Param|Body[Param|Data])|Response|FormData>` where the type represents 
-    what it will be used for.
-        - For example: `RESTGetStreamsRequestParams` or `RESTPostPredictionResponse`
+    `REST<HttpMethod><Type><QueryParams|QueryParam|RequestBody|RequestBodyParam|RequestBodyData|ResponseBody|FormData>`
+    where the suffix represents what it will be used for.
+        - `...QueryParams` – the query parameters of the request (`...QueryParam` for an enum/type of a single parameter).
+        - `...RequestBody` – the JSON body of the request (`...RequestBodyParam` / `...RequestBodyData` for nested parts).
+        - `...ResponseBody` – the JSON body of the response.
+        - For example: `RESTGetStreamsQueryParams` or `RESTPostPredictionResponseBody`
         - Some exported types do not follow this structure, but are still related to the **Twitch REST API**.
-    - Every Type that ends with `...Response` represent the expected payload returned from the **Twitch REST API** and 
-    includes the `data` field which contains an array of the actual data.
+    - Every Type that ends with `...ResponseBody` represents the expected payload returned from the **Twitch REST API**
+    and usually includes the `data` field which contains an array of the actual data.
 - There are some types that do not follow any of the above conventions, these are usually utility types or types that 
 are used in multiple places.
