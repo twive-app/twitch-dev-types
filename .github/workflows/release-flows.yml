@@ -38,10 +38,10 @@ jobs:
         run: npm install
 
       - name: ESLint check
-        run: npm run lint
+        run: npm run lint:check
 
       - name: Build package
-        run: npm run build:node
+        run: npm run build
 
       - name: Publish new @next version
         env:
@@ -76,10 +76,10 @@ jobs:
         run: npm install
 
       - name: ESLint check
-        run: npm run lint
+        run: npm run lint:check
 
       - name: Build package
-        run: npm run build:node
+        run: npm run build
 
       - name: Check if version exists on npm
         id: npm_check
