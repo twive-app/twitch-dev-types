@@ -57,7 +57,12 @@ The exported types and interfaces are separated into four main parts:
 
 - Everything exported with the `API` prefix represents data from the **Twitch REST API**.
 
-- Everything exported with the `OAuth2` prefix represents data that is related to the **Twitch OAuth2 Grant Flows**.
+- Everything exported with the `OAuth2` prefix represents data that is related to the **Twitch OAuth2 Grant Flows**
+  and is not the body of an HTTP request, e.g. the authorization query parameters, the redirect parameters, ID token
+  claims and shared enums like `OAuth2Endpoint` or `OAuth2GrantType`.
+    - Requests to the Twitch authorization server (`https://id.twitch.tv/oauth2/...`) use the same
+      `REST<Method><Thing>RequestBody|ResponseBody` names as the Twitch REST API,
+      e.g. `RESTPostRefreshTokenRequestBody` or `RESTGetValidateTokenResponseBody`.
 
 - Everything exported with the `EventSub` prefix represents data that comes from or is related to the **Twitch EventSub**.
     - EventSub event payloads does not have this prefix, because their generally follow this structure: 
