@@ -18,8 +18,6 @@
   <a href="https://github.com/twive-app/twitch-dev-types/graphs/contributors"><img src="https://img.shields.io/github/contributors/twive-app/twitch-dev-types.svg?maxAge=3600&logo=github&logoColor=fff&color=00c7be" alt="contributors" /></a>
 </p>
 
----
-
 ## Installation
 
 ```bash
