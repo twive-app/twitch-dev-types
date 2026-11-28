@@ -55,9 +55,10 @@ const body = await response.json();
 
 | Document                                | Content                                                               |
 |-----------------------------------------|-----------------------------------------------------------------------|
-| [Contributing](.github/CONTRIBUTING.md) | Development setup, scripts, commit rules, adding types, pull requests |
+| [Contributing](.github/CONTRIBUTING.md) | Ways to contribute, setup, commit rules, pull requests, AI tools      |
 | [Codebase](.github/CODEBASE.md)         | Project structure, naming conventions and type rules                  |
 | [Releasing](.github/RELEASING.md)       | Versioning and publishing to npm (maintainers)                        |
+| [Automation](.github/AUTOMATION.md)     | Twitch changelog → issues → pull request → npm release, with diagram  |
 | [Security](.github/SECURITY.md)         | Report vulnerabilities privately, not as an issue                     |
 
 ## Contributing

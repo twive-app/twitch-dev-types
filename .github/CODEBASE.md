@@ -81,9 +81,13 @@ The package exports `.`, `./api`, `./authentication` and `./eventsub` – every 
 ## Type Rules
 
 - Field names exactly as in the API (snake_case).
-- A field the docs don't mark as required is optional (`?`). `exactOptionalPropertyTypes` is on – never add
-  `| undefined`.
-- `| null` only when the docs say the field can be null (*Nullable*, "Is **null** if …").
+- Request data (query parameters, request bodies, EventSub conditions): a field is optional (`?`) unless the docs mark
+  it as required.
+- Response data, data objects and event payloads: every field is required unless the docs say it can be missing
+  ("the object doesn't include this field if …") – then `?`. Event payloads have no optional fields.
+- `exactOptionalPropertyTypes` is on – never add `| undefined`.
+- `| null` only when the docs say the field can be null (*Nullable*, "Is **null** if …") – missing (`?`) and null
+  are different things.
 - Objects are `interface`s (ESLint enforces it), unions and literal types are `type`s. Fixed string values are an
   `enum`.
 - No duplicated shapes: reuse or extend an existing interface. A variant with fewer fields uses `Omit<Full, "a" | "b">`
