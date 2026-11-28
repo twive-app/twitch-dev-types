@@ -24,14 +24,14 @@ Please follow our [Code of Conduct](https://github.com/twive-app/twitch-dev-type
 
 ## Ways to contribute
 
-| You want to …                              | Do this                                                                                                                                           |
-|--------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| report a type that is wrong                | open a [bug report](https://github.com/twive-app/twitch-dev-types/issues/new?template=bug_report.yml) – with the link to the docs section         |
-| ask for an endpoint, event, scope or field | open a [missing types issue](https://github.com/twive-app/twitch-dev-types/issues/new?template=missing_types.yml)                                 |
-| fix or add types yourself                  | [make a change](#make-a-change-step-by-step) and open a pull request                                                                              |
+| You want to …                              | Do this                                                                                                                                                                                                        |
+|--------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| report a type that is wrong                | open a [bug report](https://github.com/twive-app/twitch-dev-types/issues/new?template=bug_report.yml) – with the link to the docs section                                                                      |
+| ask for an endpoint, event, scope or field | open a [missing types issue](https://github.com/twive-app/twitch-dev-types/issues/new?template=missing_types.yml)                                                                                              |
+| fix or add types yourself                  | [make a change](#make-a-change-step-by-step) and open a pull request                                                                                                                                           |
 | find something to work on                  | look for issues labeled [`good first issue`](https://github.com/twive-app/twitch-dev-types/labels/good%20first%20issue) or [`help wanted`](https://github.com/twive-app/twitch-dev-types/labels/help%20wanted) |
-| help without writing code                  | review open pull requests, especially the `Twitch changelog <date>` ones – check the changes against the linked docs                              |
-| report a security issue                    | **don't open an issue** – follow the [Security Policy](https://github.com/twive-app/twitch-dev-types/blob/main/.github/SECURITY.md)               |
+| help without writing code                  | review open pull requests, especially the `Twitch changelog <date>` ones – check the changes against the linked docs                                                                                           |
+| report a security issue                    | **don't open an issue** – follow the [Security Policy](https://github.com/twive-app/twitch-dev-types/blob/main/.github/SECURITY.md)                                                                            |
 
 For larger changes (a new category, renames, restructuring several files) please open an issue first, so we can agree
 on the approach before you spend time on it.

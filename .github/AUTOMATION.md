@@ -187,19 +187,19 @@ new entries without running Claude.
 
 ## Files
 
-| File                                                         | Role                                                                                                                                   |
-|--------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| `.github/workflows/twitch-changelog.yml`                     | check, analyze, issues, apply, merge, record                                                                                           |
-| `.github/workflows/claude-issue.yml`                         | community issues labeled `claude` → pull request or answer                                                                             |
-| `.github/labels.yml`, `.github/workflows/labels.yml`         | all labels with colors and descriptions, synced to GitHub (renames via `aliases`, never deletes)                                     |
-| `.github/pull_request_template.md`                           | checklist for contributors (docs link, commit types)                                                                                   |
-| `.github/scripts/twitch-changelog.mjs`                       | feed parsing and filtering, validation, issue and pull request bodies, state (`check`, `entry`, `issues`, `status`, `pr-body`, `mark`) |
-| `.claude/skills/twitch-changelog-sync/SKILL.md`              | what Claude does in `analyze`, `apply`, `issue` (and interactively)                                                                    |
-| `CLAUDE.md`, `.claude/skills/*`                              | the conventions Claude follows (naming, type rules, JSDoc, docs access)                                                                |
-| `.github/workflows/ci.yml`                                   | ESLint, typecheck, build – also for the automation's pull requests; commitlint for every pull request                                  |
-| `.github/workflows/release.yml`, `release.config.mjs`        | semantic-release                                                                                                                       |
-| `twitch-changelog.json` on the branch `automation/state`     | processed entries – the memory of the automation                                                                                       |
-| `.twitch-changelog/` (gitignored)                            | working files of a run: `entry.md`, `changes.json`, issues, notes                                                                      |
+| File                                                     | Role                                                                                                                                   |
+|----------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| `.github/workflows/twitch-changelog.yml`                 | check, analyze, issues, apply, merge, record                                                                                           |
+| `.github/workflows/claude-issue.yml`                     | community issues labeled `claude` → pull request or answer                                                                             |
+| `.github/labels.yml`, `.github/workflows/labels.yml`     | all labels with colors and descriptions, synced to GitHub (renames via `aliases`, never deletes)                                       |
+| `.github/pull_request_template.md`                       | checklist for contributors (docs link, commit types)                                                                                   |
+| `.github/scripts/twitch-changelog.mjs`                   | feed parsing and filtering, validation, issue and pull request bodies, state (`check`, `entry`, `issues`, `status`, `pr-body`, `mark`) |
+| `.claude/skills/twitch-changelog-sync/SKILL.md`          | what Claude does in `analyze`, `apply`, `issue` (and interactively)                                                                    |
+| `CLAUDE.md`, `.claude/skills/*`                          | the conventions Claude follows (naming, type rules, JSDoc, docs access)                                                                |
+| `.github/workflows/ci.yml`                               | ESLint, typecheck, build – also for the automation's pull requests; commitlint for every pull request                                  |
+| `.github/workflows/release.yml`, `release.config.mjs`    | semantic-release                                                                                                                       |
+| `twitch-changelog.json` on the branch `automation/state` | processed entries – the memory of the automation                                                                                       |
+| `.twitch-changelog/` (gitignored)                        | working files of a run: `entry.md`, `changes.json`, issues, notes                                                                      |
 
 ## Setup
 
