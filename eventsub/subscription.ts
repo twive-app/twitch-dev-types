@@ -78,7 +78,7 @@ import type {
     UserUpdateCondition,
     WhisperReceivedCondition,
 } from "./conditions";
-import type {EventSubWebhookTransport} from "./webhook";
+import type {EventSubWebhookSubscriptionTransport} from "./webhook";
 import type {EventSubWebSocketTransport} from "./websocket";
 
 /**
@@ -883,4 +883,4 @@ export type EventSubSubscriptionVersion = "1"|"2"|"beta";
  *
  * @see https://dev.twitch.tv/docs/api/reference/eventsub#create-eventsub-subscription
  */
-export type EventSubSubscriptionTransport = EventSubWebSocketTransport|EventSubWebhookTransport|EventSubConduitTransport;
+export type EventSubSubscriptionTransport = EventSubWebSocketTransport|EventSubWebhookSubscriptionTransport|EventSubConduitTransport;
