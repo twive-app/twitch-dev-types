@@ -25,37 +25,37 @@ export enum APIConduitShardStatus {
     /**
      * The client closed the connection.
      */
-    WebsocketDisconnected = "websocket_disconnected",
+    WebSocketDisconnected = "websocket_disconnected",
     /**
      * The client failed to respond to a ping message.
      */
-    WebsocketFailedPingPong = "websocket_failed_ping_pong",
+    WebSocketFailedPingPong = "websocket_failed_ping_pong",
     /**
      * The client sent a non-pong message.
      *
      * @remarks Clients may only send pong messages (and only in response to a ping message).
      */
-    WebsocketReceivedInboundTraffic = "websocket_received_inbound_traffic",
+    WebSocketReceivedInboundTraffic = "websocket_received_inbound_traffic",
     /**
      * The client failed to subscribe to events within the required time.
      */
-    WebsocketConnectionUnused = "websocket_connection_unused",
+    WebSocketConnectionUnused = "websocket_connection_unused",
     /**
      * The Twitch WebSocket server experienced an unexpected error.
      */
-    WebsocketInternalError = "websocket_internal_error",
+    WebSocketInternalError = "websocket_internal_error",
     /**
      * The Twitch WebSocket server timed out writing the message to the client.
      */
-    WebsocketNetworkTimeout = "websocket_network_timeout",
+    WebSocketNetworkTimeout = "websocket_network_timeout",
     /**
      * The Twitch WebSocket server experienced a network error writing the message to the client.
      */
-    WebsocketNetworkError = "websocket_network_error",
+    WebSocketNetworkError = "websocket_network_error",
     /**
      * The client failed to reconnect to the Twitch WebSocket server within the required time after a Reconnect Message.
      */
-    WebsocketFailedToReconnect = "websocket_failed_to_reconnect",
+    WebSocketFailedToReconnect = "websocket_failed_to_reconnect",
 }
 
 /**
@@ -71,7 +71,7 @@ export enum APIConduitShardTransportMethod {
     /**
      * Notifications are sent to a WebSocket session.
      */
-    Websocket = "websocket",
+    WebSocket = "websocket",
 }
 
 /**
