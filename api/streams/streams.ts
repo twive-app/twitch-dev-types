@@ -85,6 +85,22 @@ export interface APIStream {
 }
 
 /**
+ * The type of stream to filter the list of streams by.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/streams#get-streams
+ */
+export enum RESTGetStreamsTypeQueryParam {
+    /**
+     * All streams.
+     */
+    All = "all",
+    /**
+     * Live streams.
+     */
+    Live = "live",
+}
+
+/**
  * The query parameters for the *Get Streams* endpoint.
  *
  * @remarks Gets a list of all streams.
@@ -125,7 +141,7 @@ export interface RESTGetStreamsQueryParams extends RESTPaginationQueryParams {
      * @remarks The default is *all*.
      * Both values return only live streams.
      */
-    type?: "live"|"all";
+    type?: RESTGetStreamsTypeQueryParam;
     /**
      * A language code used to filter the list of streams.
      *

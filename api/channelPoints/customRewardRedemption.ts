@@ -98,6 +98,22 @@ export interface APICustomRewardRedemption {
 }
 
 /**
+ * The order to sort redemptions by.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/channel-points#get-custom-reward-redemption
+ */
+export enum RESTGetCustomRewardRedemptionSortQueryParam {
+    /**
+     * The oldest redemptions first.
+     */
+    Oldest = "OLDEST",
+    /**
+     * The newest redemptions first.
+     */
+    Newest = "NEWEST",
+}
+
+/**
  * The query parameters for the *Get Custom Reward Redemption* endpoint.
  *
  * @remarks Gets a list of redemptions for the specified custom reward.
@@ -141,7 +157,7 @@ export interface RESTGetCustomRewardRedemptionQueryParams extends RESTPagination
      * @remarks The possible values are case-sensitive.
      * The default is OLDEST.
      */
-    sort?: "OLDEST"|"NEWEST";
+    sort?: RESTGetCustomRewardRedemptionSortQueryParam;
 }
 
 /**
