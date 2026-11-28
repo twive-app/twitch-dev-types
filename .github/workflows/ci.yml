@@ -5,6 +5,9 @@ on:
     branches:
       - "**"
   pull_request:
+  # Started by twitch-changelog.yml for its pull requests (they are opened with the GITHUB_TOKEN, which triggers no
+  # push or pull_request runs).
+  workflow_dispatch:
 
 jobs:
   check:
@@ -35,3 +38,36 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # The commit types decide the next version (semantic-release), so every commit of a pull request is checked – also
+  # for forks, where the local git hooks may not be installed. Merge commits are skipped (commitlint defaultIgnores).
+  commits:
+    name: Commit messages
+
+    # Dependabot writes its own messages (chore/ci with long bodies) – they never release anything.
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Commitlint
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: npx commitlint --from "$BASE" --to "$HEAD" --verbose

@@ -1,0 +1,347 @@
+name: Twitch Changelog
+
+# Once a day, for every new Twitch changelog entry that touches api, eventsub or authentication
+# (skill twitch-changelog-sync, Claude Code with the subscription token CLAUDE_CODE_OAUTH_TOKEN):
+#   1. analyze – Claude compares the entry with the code and lists the changes that are needed
+#   2. issues  – one issue per change; nothing needed → nothing is created
+#   3. work    – branch twitch-changelog/<date>, Claude applies the issues one after another (one commit each),
+#                a draft pull request into main links all issues (Closes #…) and is updated after every issue
+#   4. finish  – checks, CI, the pull request is marked ready; the entry is recorded on the branch automation/state
+#   5. merge   – without breaking changes, failed issues or notes for the reviewer and with a green CI the workflow
+#                merges the pull request itself (AUTO_MERGE); otherwise it waits for the maintainer
+#   6. release – the merge (merge commit) starts release.yml, which publishes the changes to npm
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Only entries on or after this date (YYYY-MM-DD) – empty uses CHANGELOG_SINCE"
+        required: false
+      dry_run:
+        description: "Only list the new entries, don't run Claude"
+        type: boolean
+        default: false
+
+env:
+  # Entries up to 2026-11-25 are covered by the v2 rework.
+  CHANGELOG_SINCE: "2026-11-26"
+  STATE_BRANCH: automation/state
+  STATE_FILE: twitch-changelog.json
+  # Merge the pull request without a review when CI is green, no issue is breaking or failed and Claude left no notes
+  # for the reviewer – "false" leaves every pull request to the maintainer.
+  AUTO_MERGE: "true"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: twitch-changelog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Find new changelog entries
+
+    runs-on: ubuntu-latest
+
+    if: github.repository_owner == 'twive-app'
+
+    timeout-minutes: 5
+
+    outputs:
+      count: ${{ steps.check.outputs.count }}
+      dates: ${{ steps.check.outputs.dates }}
+      token: ${{ steps.token.outputs.available }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+
+      - name: Load state
+        run: |
+          git fetch --depth 1 origin "$STATE_BRANCH" && git show "FETCH_HEAD:$STATE_FILE" > "$RUNNER_TEMP/state.json" \
+            || echo "No state yet – every entry since the start date is new"
+
+      - name: Check changelog
+        id: check
+        env:
+          SINCE: ${{ inputs.since || env.CHANGELOG_SINCE }}
+        run: |
+          node .github/scripts/twitch-changelog.mjs check --since "$SINCE" --state "$RUNNER_TEMP/state.json" \
+            --output "$RUNNER_TEMP/entries.json"
+
+      - name: Upload entries
+        if: steps.check.outputs.count != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: twitch-changelog-entries
+          path: ${{ runner.temp }}/entries.json
+          retention-days: 7
+
+      - name: Claude token
+        id: token
+        env:
+          HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          echo "available=$HAS_TOKEN" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::warning::CLAUDE_CODE_OAUTH_TOKEN is not set – the entries stay unprocessed until it is"
+          fi
+
+  sync:
+    name: Apply ${{ matrix.date }}
+
+    needs: check
+
+    if: needs.check.outputs.count != '0' && needs.check.outputs.token == 'true' && !inputs.dry_run
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 120
+
+    permissions:
+      contents: write        # push twitch-changelog/<date> and the state branch
+      issues: write          # open and close the issues
+      pull-requests: write   # open the pull request
+      actions: write         # start ci.yml for the pull request
+
+    strategy:
+      # One entry after another: each one starts from main and updates the state branch.
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        date: ${{ fromJSON(needs.check.outputs.dates) }}
+
+    env:
+      BRANCH: twitch-changelog/${{ matrix.date }}
+      DATE: ${{ matrix.date }}
+      WORK: .twitch-changelog
+      SCRIPT: .github/scripts/twitch-changelog.mjs
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      # Tools Claude may use – everything else is denied (non-interactive run). Analyze may only write .twitch-changelog/.
+      ANALYZE_TOOLS: "Read,Glob,Grep,Edit(/.twitch-changelog/**),Bash(curl -fsSL https://dev.twitch.tv/*)"
+      # Edits only in the typings (never package.json, configs or workflows), no network but the Twitch docs.
+      APPLY_TOOLS: "Read,Glob,Grep,Edit(/api/**),Edit(/authentication/**),Edit(/eventsub/**),Edit(/index.ts),Edit(/.twitch-changelog/**),Bash(curl -fsSL https://dev.twitch.tv/*),Bash(npm run typecheck),Bash(npm run lint:check),Bash(npm run lint:fix),Bash(npm run build),Bash(git add *),Bash(git rm *),Bash(git commit *),Bash(git clean -fdX *)"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+          # No token in .git/config – Claude can read the working tree. Pushes pass the token explicitly.
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+
+      - name: Install dependencies and Claude Code
+        run: |
+          npm install
+          npm install --global @anthropic-ai/claude-code
+
+      - name: Download entries
+        uses: actions/download-artifact@v4
+        with:
+          name: twitch-changelog-entries
+          path: ${{ runner.temp }}
+
+      - name: Prepare entry
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p "$WORK/notes"
+          node "$SCRIPT" entry --input "$RUNNER_TEMP/entries.json" --date "$DATE" --output "$WORK/entry.md"
+
+      - name: Analyze the entry
+        run: |
+          timeout 30m env -u GH_TOKEN claude -p "/twitch-changelog-sync analyze $WORK/entry.md
+
+          Automated run in GitHub Actions – nobody can answer questions. Only write $WORK/changes.json." \
+            --max-turns 80 --allowedTools "$ANALYZE_TOOLS"
+          test -f "$WORK/changes.json" || { echo "::error::Claude wrote no $WORK/changes.json"; exit 1; }
+
+      - name: Plan issues
+        id: plan
+        run: |
+          node "$SCRIPT" issues --input "$WORK/changes.json" --entries "$RUNNER_TEMP/entries.json" --date "$DATE" \
+            --dir "$WORK/issues"
+          if [ -f "$WORK/up-to-date.md" ]; then cat "$WORK/up-to-date.md" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Open issues
+        id: issues
+        if: steps.plan.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          # Labels and colors: .github/labels.yml – this only covers a repository where the sync hasn't run yet.
+          gh label create twitch-changelog --color 9146ff --description "A change from the Twitch changelog" 2>/dev/null || true
+          gh label create breaking --color b60205 --description "Changes code that users of the types already wrote" 2>/dev/null || true
+          for area in api eventsub authentication; do gh label create "$area" --color c5def5 2>/dev/null || true; done
+          numbers=()
+          for index in $(jq -r '.[].index' "$WORK/issues/issues.json"); do
+            issue=$(jq -c ".[] | select(.index == $index)" "$WORK/issues/issues.json")
+            url=$(gh issue create --title "$(jq -r .title <<< "$issue")" --body-file "$(jq -r .body <<< "$issue")" \
+              --label "$(jq -r '.labels | join(",")' <<< "$issue")")
+            number="${url##*/}"
+            node "$SCRIPT" status --issues "$WORK/issues/issues.json" --index "$index" --number "$number"
+            numbers+=("$number")
+            echo "- #$number $(jq -r .title <<< "$issue")" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "numbers=$(IFS=,; echo "${numbers[*]}")" >> "$GITHUB_OUTPUT"
+
+      - name: Apply the issues
+        id: work
+        if: steps.plan.outputs.count != '0'
+        run: |
+          # No -e: a failing issue must not stop the others (GitHub runs bash with -e by default).
+          set +e -uo pipefail
+          git switch -c "$BRANCH"
+          pr=""
+          publish() {
+            node "$SCRIPT" pr-body --issues "$WORK/issues/issues.json" --entries "$RUNNER_TEMP/entries.json" \
+              --date "$DATE" --notes "$WORK/notes" --output "$RUNNER_TEMP/pr-body.md"
+            [ "$(git rev-list --count origin/main..HEAD)" = "0" ] && return 0
+            git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH" \
+              || return 1
+            if [ -z "$pr" ]; then
+              url=$(gh pr create --draft --base main --head "$BRANCH" --title "Twitch changelog $DATE" \
+                --body-file "$RUNNER_TEMP/pr-body.md" --label twitch-changelog) || return 1
+              pr="${url##*/}"
+            else
+              gh pr edit "$pr" --body-file "$RUNNER_TEMP/pr-body.md"
+            fi
+          }
+          for index in $(jq -r '.[].index' "$WORK/issues/issues.json"); do
+            issue=$(jq -c ".[] | select(.index == $index)" "$WORK/issues/issues.json")
+            number=$(jq -r .number <<< "$issue")
+            cp "$(jq -r .body <<< "$issue")" "$WORK/issue.md"
+            before=$(git rev-parse HEAD)
+            echo "::group::#$number $(jq -r .title <<< "$issue")"
+            timeout 30m env -u GH_TOKEN claude -p "/twitch-changelog-sync apply $WORK/issue.md
+
+          Automated run in GitHub Actions – nobody can answer questions. Issue: #$number \"$(jq -r .title <<< "$issue")\".
+          Commit type: $(jq -r .commit <<< "$issue"). Notes for the reviewer go into $WORK/notes/$number.md." \
+              --max-turns 120 --allowedTools "$APPLY_TOOLS"
+            result=$?
+            echo "::endgroup::"
+            outside=$(git diff --name-only "$before..HEAD" | grep -vE '^(api|authentication|eventsub)/|^index\.ts$' || true)
+            dirty=$(git status --porcelain -- api authentication eventsub index.ts)
+            if [ "$result" != "0" ] || [ -n "$dirty" ] || [ -n "$outside" ]; then
+              echo "::warning::#$number failed (exit $result${dirty:+, uncommitted changes}${outside:+, files outside the typings})"
+              git reset --hard -q "$before"
+              git clean -fdq -- api authentication eventsub
+              node "$SCRIPT" status --issues "$WORK/issues/issues.json" --index "$index" --status failed
+              gh label create "help wanted" --color 008672 --description "Contributions welcome" 2>/dev/null || true
+              gh issue edit "$number" --add-label "help wanted"
+              gh issue comment "$number" --body "The automation couldn't apply this change – it is not in the pull request of the branch \`$BRANCH\`. Contributions are welcome: apply it on that branch or in your own pull request."
+            elif [ "$(git rev-parse HEAD)" = "$before" ]; then
+              node "$SCRIPT" status --issues "$WORK/issues/issues.json" --index "$index" --status no-change
+              gh issue close "$number" --reason "not planned" \
+                --comment "Nothing to change: $(cat "$WORK/notes/$number.md" 2>/dev/null || echo "the code already matches the docs.")"
+            else
+              node "$SCRIPT" status --issues "$WORK/issues/issues.json" --index "$index" --status done
+            fi
+            publish || echo "::warning::Could not update the pull request"
+          done
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+          if jq -e 'any(.[]; .status == "failed")' "$WORK/issues/issues.json" > /dev/null; then
+            echo "result=incomplete" >> "$GITHUB_OUTPUT"
+          elif [ -n "$pr" ]; then
+            echo "result=changed" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=up-to-date" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Finish the pull request
+        if: steps.work.outputs.pr != ''
+        env:
+          PR: ${{ steps.work.outputs.pr }}
+          RESULT: ${{ steps.work.outputs.result }}
+        run: |
+          set -euo pipefail
+          npm run typecheck && npm run lint:check && npm run build
+          git clean -fdXq -- api authentication eventsub index.*
+          # Pull requests opened with the GITHUB_TOKEN don't trigger workflows – workflow_dispatch does.
+          gh workflow run ci.yml --ref "$BRANCH"
+          if [ "$RESULT" = "changed" ]; then gh pr ready "$PR"; fi
+          echo "### $DATE: pull request #$PR ($RESULT)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Merge and release
+        id: merge
+        if: steps.work.outputs.pr != '' && steps.work.outputs.result == 'changed' && env.AUTO_MERGE == 'true'
+        env:
+          PR: ${{ steps.work.outputs.pr }}
+        run: |
+          set -euo pipefail
+          issues="$WORK/issues/issues.json"
+          breaking=$(jq '[.[] | select(.status == "done" and .kind == "breaking")] | length' "$issues")
+          notes=0
+          for number in $(jq -r '.[] | select(.status == "done") | .number' "$issues"); do
+            if [ -s "$WORK/notes/$number.md" ]; then notes=$((notes + 1)); fi
+          done
+          if [ "$breaking" != "0" ] || [ "$notes" != "0" ]; then
+            echo "Waiting for a review: $breaking breaking change(s), $notes issue(s) with notes"
+            echo "Waiting for a review ($breaking breaking, $notes with notes)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # Wait for the CI run that "Finish the pull request" started for the head commit.
+          sha=$(git rev-parse HEAD)
+          run=""
+          for _ in $(seq 1 30); do
+            run=$(gh run list --workflow ci.yml --branch "$BRANCH" --event workflow_dispatch --limit 10 \
+              --json databaseId,headSha --jq "[.[] | select(.headSha == \"$sha\")][0].databaseId // empty")
+            if [ -n "$run" ]; then break; fi
+            sleep 10
+          done
+          if [ -z "$run" ]; then echo "::error::No CI run for $sha found"; exit 1; fi
+          if ! gh run watch "$run" --exit-status --interval 20 > /dev/null; then
+            echo "::error::CI failed – pull request #$PR waits for the maintainer"
+            exit 1
+          fi
+
+          # A merge commit keeps one commit per issue (semantic-release reads their types).
+          gh pr merge "$PR" --merge --delete-branch
+          # Merges with the GITHUB_TOKEN trigger no push workflows – start the release directly.
+          gh workflow run release.yml --ref main
+          echo "merged=true" >> "$GITHUB_OUTPUT"
+          echo "Merged automatically, release started" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record the entry
+        # Once issues exist the entry is always recorded, so a re-run never opens them twice.
+        if: >-
+          always() && (steps.plan.outputs.count == '0' || steps.issues.outcome == 'success'
+          || steps.issues.outcome == 'failure')
+        env:
+          RESULT: ${{ steps.plan.outputs.count == '0' && 'up-to-date' || steps.work.outputs.result || 'incomplete' }}
+          ISSUES: ${{ steps.issues.outputs.numbers }}
+          PR: ${{ steps.work.outputs.pr }}
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/state"
+          if git fetch origin "$STATE_BRANCH"; then
+            git worktree add -B "$STATE_BRANCH" "$state" FETCH_HEAD
+          else
+            # First run: the state branch starts without history.
+            git worktree add --detach "$state"
+            git -C "$state" checkout --orphan "$STATE_BRANCH"
+            git -C "$state" rm -rfq .
+          fi
+          args=(mark --state "$state/$STATE_FILE" --date "$DATE" --result "$RESULT")
+          if [ -n "$ISSUES" ]; then args+=(--issues "$ISSUES"); fi
+          if [ -n "$PR" ]; then args+=(--pr "$PR"); fi
+          node "$SCRIPT" "${args[@]}"
+          git -C "$state" add "$STATE_FILE"
+          # No husky hooks here – the state branch has no package.json.
+          git -C "$state" -c core.hooksPath=/dev/null commit -m "chore: record twitch changelog $DATE ($RESULT)"
+          git -C "$state" push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$STATE_BRANCH"
+          git worktree remove --force "$state"

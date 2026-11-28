@@ -35,5 +35,8 @@ eventsub/**/*.js.map
 # Others
 test/
 
+# Working files of the Twitch changelog automation
+.twitch-changelog/
+
 # Claude Code (local, personal settings)
 .claude/settings.local.json
