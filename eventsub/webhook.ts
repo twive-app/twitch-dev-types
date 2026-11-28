@@ -85,6 +85,20 @@ export interface EventSubWebhookSubscriptionTransport {
 }
 
 /**
+ * The subscription in a request that Twitch sends to your webhook callback.
+ *
+ * @remarks Like {@link EventSubSubscription}, with the webhook transport of the subscription.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events#processing-an-event
+ */
+export interface EventSubWebhookMessageSubscription extends Omit<EventSubSubscription, "transport"> {
+    /**
+     * The transport details used to send the notifications.
+     */
+    transport: EventSubWebhookSubscriptionTransport;
+}
+
+/**
  * The request body of a notification message.
  *
  * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events#processing-an-event
@@ -93,7 +107,7 @@ export interface EventSubWebhookNotificationRequestBody {
     /**
      * An object that contains information about your subscription.
      */
-    subscription: Omit<EventSubSubscription, "transport"> & EventSubWebhookSubscriptionTransport;
+    subscription: EventSubWebhookMessageSubscription;
     /**
      * The event’s data.
      */
@@ -112,7 +126,7 @@ export interface EventSubWebhookBatchedNotificationRequestBody {
     /**
      * Metadata about the subscription.
      */
-    subscription: Omit<EventSubSubscription, "transport"> & EventSubWebhookSubscriptionTransport;
+    subscription: EventSubWebhookMessageSubscription;
     /**
      * The events of this notification.
      *
@@ -134,7 +148,7 @@ export interface EventSubWebhookVerificationChallengeRequestBody {
     /**
      * An object that contains information about your subscription.
      */
-    subscription: Omit<EventSubSubscription, "transport"> & EventSubWebhookSubscriptionTransport;
+    subscription: EventSubWebhookMessageSubscription;
 }
 
 /**
@@ -146,7 +160,7 @@ export interface EventSubWebhookRevokeSubscriptionRequestBody {
     /**
      * An object that contains information about your subscription.
      */
-    subscription: Omit<EventSubSubscription, "transport"> & EventSubWebhookSubscriptionTransport;
+    subscription: EventSubWebhookMessageSubscription;
 }
 
 /**

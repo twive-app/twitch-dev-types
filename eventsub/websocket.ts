@@ -128,6 +128,20 @@ export interface EventSubWebSocketSubscriptionTransport {
 }
 
 /**
+ * The subscription in a notification or revocation message of a WebSocket.
+ *
+ * @remarks Like {@link EventSubSubscription}, with the WebSocket transport of the subscription.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference#notification-message
+ */
+export interface EventSubWebSocketMessageSubscription extends Omit<EventSubSubscription, "transport"> {
+    /**
+     * The transport details used to send the notifications.
+     */
+    transport: EventSubWebSocketSubscriptionTransport;
+}
+
+/**
  * The payload of a notification message.
  *
  * @see https://dev.twitch.tv/docs/eventsub/websocket-reference#notification-message
@@ -136,7 +150,7 @@ export interface EventSubWebSocketNotificationMessagePayload {
     /**
      * An object that contains information about your subscription.
      */
-    subscription: Omit<EventSubSubscription, "transport"> & EventSubWebSocketSubscriptionTransport;
+    subscription: EventSubWebSocketMessageSubscription;
     /**
      * The event’s data.
      */
@@ -176,7 +190,7 @@ export interface EventSubWebSocketRevocationMessagePayload {
     /**
      * An object that contains information about your subscription.
      */
-    subscription: Omit<EventSubSubscription, "transport"> & EventSubWebSocketSubscriptionTransport;
+    subscription: EventSubWebSocketMessageSubscription;
 }
 
 /**
