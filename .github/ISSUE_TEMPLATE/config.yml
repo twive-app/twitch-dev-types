@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Twitch Dev Docs
+    url: https://dev.twitch.tv/docs/
+    about: The source of truth for every type – check here first how an endpoint, event or field is documented.
+  - name: Problems with the Twitch API itself
+    url: https://github.com/twitchdev/issues/issues
+    about: Bugs in Twitch (Helix, OAuth, EventSub) or wrong docs – please report them to Twitch.
+  - name: EventSub Gateway
+    url: https://github.com/twive-app/eventsub-gateway/issues
+    about: Problems with the twive.app EventSub Gateway – please report them in its repository.
