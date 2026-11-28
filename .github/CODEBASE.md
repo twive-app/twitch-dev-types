@@ -34,12 +34,14 @@ including subscription types and event payloads.
 - Within the `eventsub` directory, there is an `events` subdirectory that contains types and interfaces 
 for individual EventSub event payloads.
 
-- Each event type has its own subdirectory named after the event category (e.g., `channel`, `hypetrain`, `automod`).
+- The events are grouped like the [EventSub reference](https://dev.twitch.tv/docs/eventsub/reference): one subdirectory
+  per docs category (e.g., `channel`, `channelModeration`, `chat`, `hypeTrain`) with one file per subscription type.
+  Categories with only one subscription type are a single file (`conduit.ts`, `drop.ts`, `extension.ts`).
+- A newer version of a subscription type (e.g., `ChannelModerateEventV2`) lives in the same file as version 1.
+- The conditions of all subscription types are in `eventsub/conditions.ts`.
 
 - Each event is organized into its own file, named according to the event it represents 
 (e.g., `channelBan.ts`, `streamOnline.ts`).
-
-- If an event has a version **1** and **2**, the v2 events are grouped together in a separate subdirectory named `v2`.
 
 ### `common.ts` Files
 - Some directory contain a `common.ts` file that includes shared types and interfaces used across multiple files 
