@@ -1,5 +1,5 @@
 import type {EventBroadcaster} from "../common";
-import type {ChannelPredictionOutcome} from "./channelPredictionBegin";
+import type {ChannelPredictionOutcome} from "./common";
 
 /**
  * The statuses of an ended prediction.

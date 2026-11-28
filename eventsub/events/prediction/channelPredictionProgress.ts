@@ -1,5 +1,5 @@
 import type {EventBroadcaster} from "../common";
-import type {ChannelPredictionOutcome} from "./channelPredictionBegin";
+import type {ChannelPredictionOutcome} from "./common";
 
 /**
  * The `channel.prediction.progress` subscription type sends a notification when users participate in a Prediction on

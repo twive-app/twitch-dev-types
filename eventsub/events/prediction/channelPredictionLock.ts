@@ -1,5 +1,5 @@
 import type {EventBroadcaster} from "../common";
-import type {ChannelPredictionOutcome} from "./channelPredictionBegin";
+import type {ChannelPredictionOutcome} from "./common";
 
 /**
  * The `channel.prediction.lock` subscription type sends a notification when a Prediction is locked on the specified

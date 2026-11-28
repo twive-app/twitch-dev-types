@@ -1,5 +1,5 @@
 import type {EventBroadcaster} from "../common";
-import type {ChannelPollBitsVoting, ChannelPollChannelPointsVoting, ChannelPollChoice} from "./channelPollBegin";
+import type {ChannelPollBitsVoting, ChannelPollChannelPointsVoting, ChannelPollChoice} from "./common";
 
 /**
  * The `channel.poll.progress` subscription type sends a notification when users respond to a poll on the specified

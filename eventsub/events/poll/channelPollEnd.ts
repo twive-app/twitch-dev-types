@@ -1,5 +1,5 @@
 import type {EventBroadcaster} from "../common";
-import type {ChannelPollBitsVoting, ChannelPollChannelPointsVoting, ChannelPollChoice} from "./channelPollBegin";
+import type {ChannelPollBitsVoting, ChannelPollChannelPointsVoting, ChannelPollChoice} from "./common";
 
 /**
  * The status of the poll.
