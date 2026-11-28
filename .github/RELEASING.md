@@ -1,116 +1,163 @@
 # Releasing
 
-For maintainers: how a version of `twitch-dev-types` gets from `main` to npm. Everything below is what the workflow
-[`workflows/release-flows.yml`](workflows/release-flows.yml) does.
+For maintainers: how a version of `twitch-dev-types` gets from `main` to npm. Releases are automatic – the workflow
+[`workflows/release.yml`](workflows/release.yml) runs [semantic-release](https://semantic-release.gitbook.io) after
+every merge into `main`, every Monday as a safety net, and on demand.
+The whole pipeline from the Twitch changelog to npm is described in [Automation](AUTOMATION.md).
 
 - [1. Versioning](#1-versioning)
-- [2. Creating a release](#2-creating-a-release)
-- [3. Prereleases](#3-prereleases)
-- [4. Automatic checks without a release](#4-automatic-checks-without-a-release)
+- [2. How a release happens](#2-how-a-release-happens)
+- [3. Releasing by hand](#3-releasing-by-hand)
+- [4. Automatic workflows](#4-automatic-workflows)
 - [5. When something goes wrong](#5-when-something-goes-wrong)
-- [6. Once, before the first release](#6-once-before-the-first-release)
-- [7. Checklist](#7-checklist)
+- [6. Once, before the first automatic release](#6-once-before-the-first-automatic-release)
+- [7. Checklist for a pull request](#7-checklist-for-a-pull-request)
 
 ## 1. Versioning
 
-[SemVer](https://semver.org), judged by what changes for the **code that uses the types**:
+`vX.Y.Z`, derived from the [conventional commits](https://www.conventionalcommits.org) on `main` since the last tag.
+semantic-release ([`release.config.mjs`](../release.config.mjs)) commits the new version in `package.json` back to
+`main` (`chore(release): vX.Y.Z [skip ci]`). Never change the version in `package.json` yourself.
 
-- **Releases:** `X.Y.Z`, tag `vX.Y.Z`
-- **Prereleases:** `X.Y.Z-<id>.N`, e.g. `2.0.0-next.1`, tag `v2.0.0-next.1`
+**X – the major version – never changes on its own.** It only changes for a complete rework of the package (like v2)
+and is released on purpose, see [Major release](#major-release). Everything else, breaking changes included, is a
+minor or patch version:
 
-| Bump      | When                                                                                                                                                                                                             |
-|-----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Major** | Code that compiled before can fail to compile: a renamed or removed export, a removed field or enum member, an optional field that becomes required, a narrowed type, a moved export path (`twitch-dev-types/…`) |
-| **Minor** | Backwards compatible additions: new endpoints, events, enum members, scopes, optional fields, a new subscription version (`…EventV2`)                                                                            |
-| **Patch** | Fixes that follow the docs without breaking usage (a missing `\| null`, a wrong description or `@see` link), dev dependency updates                                                                              |
+| Commit                                                           | Release   | When                                                                                                                                                                                                                           |
+|------------------------------------------------------------------|-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `feat(…)!: …` or a `BREAKING CHANGE:` footer                     | **Minor** | Code that compiled before can fail to compile: a renamed or removed export, a removed field or enum member, an optional field that becomes required, a narrowed type – listed under *⚠ BREAKING CHANGES* in the release notes |
+| `feat(…): …`                                                     | **Minor** | Backwards compatible additions: new endpoints, events, enum members, scopes, optional fields, a new subscription version (`…EventV2`), deprecations                                                                            |
+| `fix(…): …`, `perf(…): …`, `docs(api\|authentication\|eventsub)` | **Patch** | Fixes that follow the docs without breaking usage (a missing `\| null`, a wrong type), corrected JSDoc descriptions and `@see` links (they ship in the `.d.ts` files)                                                          |
+| `docs: …`, `refactor`, `style`, `test`, `build`, `chore`, `ci`   | none      | Nothing changes for users – these commits ride along with the next release                                                                                                                                                     |
+
+Breaking changes still get the `!` and the `BREAKING CHANGE:` footer: they decide nothing about X, but they put the
+change and the migration into the release notes. Because a minor version can contain breaking changes, users who need
+full stability should pin an exact version or use `~X.Y.Z`.
 
 Twitch sometimes changes a field in a way that breaks typed code (e.g. a field that becomes nullable). Follow the docs
-anyway and release it as a minor version, but call it out in the release notes.
+anyway and release it as a fix, but call it out in the commit body.
 
-The version is set **by hand** in `package.json` – the workflow publishes exactly that version, the tag only names the
-release.
+**Merging:** pull requests are merged with a **merge commit** (or rebase) so every commit reaches `main` with its own
+type. A squash merge only keeps the pull request title – then the title has to be a conventional commit header that
+covers the whole pull request (e.g. `feat(eventsub)!: …`), otherwise the changes are not released.
 
-## 2. Creating a release
+## 2. How a release happens
 
-1. **Bump the version** in `package.json` on `main` (pull request or commit `chore: release vX.Y.Z`) and wait for the
-   *Continuous Integration* workflow to pass.
+The *Release* workflow (`release.yml`) starts
 
-2. **Tag `main`** – the tag has to match the version in `package.json`:
+- after every push to `main` – every merged pull request: yours, a contributor's, a Claude one. Pushes without
+  releasable commits (docs, chore, ci …) end without a release,
+- right after the automatic merge of a Twitch changelog pull request – `twitch-changelog.yml` starts it directly,
+  because merges with the `GITHUB_TOKEN` trigger no push workflow,
+- every Monday at 06:43 UTC – a safety net for anything pushed with the `GITHUB_TOKEN`,
+- by hand (see [below](#3-releasing-by-hand)).
 
-   ```bash
-   git switch main && git pull
-   git tag -a v2.1.0 -m "v2.1.0"
-   git push origin v2.1.0
-   ```
+It checks out `main` and:
 
-3. **Create the release** under *Releases → Draft a new release* for the tag. Use *Generate release notes* and group
-   them into *Features* (`feat`), *Fixes* (`fix`) and *Breaking changes* (with what users have to change).
+1. runs ESLint, the typecheck and the build,
+2. lets semantic-release analyze the commits since the last tag – no relevant commit → the run ends, no release,
+3. creates the tag `vX.Y.Z` and the GitHub release with generated notes (*Features*, *Bug Fixes*, *Documentation*,
+   *⚠ BREAKING CHANGES*),
+4. commits the new version in `package.json` to `main` (`chore(release): vX.Y.Z [skip ci]`) – the tag points to
+   this commit,
+5. publishes the package to npm with the dist-tag `latest` and provenance,
+6. comments on the released issues and pull requests and labels them `released`.
 
-4. **Publish** the release. The *Release Flows* workflow (`release: published`) installs the dependencies, runs ESLint,
-   builds the package and publishes it with provenance:
-   - a release → `npm publish --tag latest`; if the version already exists on npm (e.g. published as `next`), it only
-     moves the `latest` dist-tag to it.
-   - a release marked as *pre-release* → `npm publish --tag next` (see [Prereleases](#3-prereleases)).
+Verify a release with:
 
-5. **Verify:**
+```bash
+npm view twitch-dev-types dist-tags     # latest: X.Y.Z
+npm view twitch-dev-types@X.Y.Z         # shows the provenance of the publish
+```
 
-   ```bash
-   npm view twitch-dev-types dist-tags     # latest: 2.1.0
-   npm view twitch-dev-types@2.1.0         # shows the provenance of the publish
-   ```
+## 3. Releasing by hand
 
-   and install it in a project: `npm add twitch-dev-types@2.1.0`.
+*Actions → Release → Run workflow* on `main` releases right away. With *dry_run* it
+only prints the next version and the release notes:
 
-## 3. Prereleases
+```bash
+gh workflow run release.yml -f dry_run=true
+gh workflow run release.yml
+```
 
-Set a prerelease version in `package.json` (`2.0.0-next.1`), tag it and tick *Set as a prerelease* when you create the
-release. It is published with the dist-tag `next` – `npm add twitch-dev-types@next` installs it, `npm add
-twitch-dev-types` keeps installing `latest`.
+There are no prereleases and no builds of other branches – only `main` is released.
 
-## 4. Automatic checks without a release
+### Major release
 
-| Trigger                                 | Workflow                      | Result                                                                         |
-|-----------------------------------------|-------------------------------|--------------------------------------------------------------------------------|
-| Every push, pull requests               | `ci.yml`                      | ESLint, typecheck and build                                                    |
-| Mondays 06:00 (Europe/Berlin)           | Dependabot (`dependabot.yml`) | pull requests for dev dependencies and GitHub Actions, minor/patch grouped     |
-| Dependabot pull requests                | `dependabot-auto-merge.yml`   | minor and patch updates are merged automatically once the checks are green     |
+Only for a complete rework of the package. Two ways, both release `(X + 1).0.0` from all commits since the last tag:
 
-Dependency updates change nothing in the published package – it has no runtime dependencies – so they don't need a
-release on their own.
+- **With the merge:** put `[major]` into the merge commit message of the rework (e.g. the pull request title
+  `feat: twitch-dev-types v2 [major]` with *Create a merge commit*). The release that the merge starts is a major one.
+- **By hand:** merge without releasing anything else in between, then *Actions → Release → Run workflow* with *major*
+  (`gh workflow run release.yml -f major=true`, first with `-f dry_run=true` to check the version).
+
+Describe the migration in the release notes – edit the GitHub release after it was created.
+
+## 4. Automatic workflows
+
+| Trigger                                   | Workflow                      | Result                                                                                           |
+|-------------------------------------------|-------------------------------|--------------------------------------------------------------------------------------------------|
+| Every push, pull requests                 | `ci.yml`                      | ESLint, typecheck and build                                                                      |
+| Push to `main`, Mondays 06:43 UTC, manual | `release.yml`                 | release of `main` to npm when there are releasable commits                                       |
+| Mondays 06:00 (Europe/Berlin)             | Dependabot (`dependabot.yml`) | pull requests for dev dependencies and GitHub Actions, minor/patch grouped                       |
+| Dependabot pull requests                  | `dependabot-auto-merge.yml`   | minor and patch updates are merged automatically once the checks are green                       |
+| Daily 05:17 UTC                           | `twitch-changelog.yml`        | new Twitch changelog entries applied by Claude: one issue per change, one pull request per entry |
+| Issue labeled `claude` by a maintainer    | `claude-issue.yml`            | Claude checks a community issue: pull request that closes it, or an answer in the issue          |
+| Pull requests                             | `ci.yml` (*Commit messages*)  | commitlint for every commit of the pull request                                                  |
+
+Dependency updates are `chore` commits – they change nothing in the published package (it has no runtime
+dependencies) and don't trigger a release on their own.
 
 ## 5. When something goes wrong
 
-**The workflow failed before publishing:** fix the cause on `main`, then delete the release and the tag and create
-both again:
+**The workflow failed before publishing:** semantic-release opens an issue with the error. Fix the cause on `main`
+(e.g. the trusted publisher on npmjs.com doesn't match the repository or `release.yml`) and run the workflow again –
+it picks up where it stopped.
+
+**The tag exists, but the npm publish failed:** delete the GitHub release and the tag, then run the workflow again:
 
 ```bash
-gh release delete v2.1.0 --yes
-git push origin --delete v2.1.0
-git tag -d v2.1.0
+gh release delete vX.Y.Z --yes
+git push origin --delete vX.Y.Z
 ```
 
 **A published version is broken:** never unpublish or reuse a version number – npm doesn't allow publishing the same
-version twice. Release a patch version (`2.1.1`) with the fix and mark the broken one:
+version twice. Merge the fix (`fix(…): …`), release it and mark the broken version:
 
 ```bash
-npm deprecate twitch-dev-types@2.1.0 "Broken release, please update to 2.1.1"
+npm deprecate twitch-dev-types@X.Y.Z "Broken release, please update to X.Y.Z+1"
 ```
 
 **`latest` points to the wrong version:** `npm dist-tag add twitch-dev-types@<version> latest`.
 
-## 6. Once, before the first release
+## 6. Once, before the first automatic release
 
-- **npm token:** an automation token of the npm account with publish rights as the repository secret `NPM_TOKEN`.
-- **Tag ruleset:** *Settings → Rules → Rulesets → New tag ruleset* for `v*` that restricts creations, updates and
-  deletions, with maintainers as the only bypass – only they can start a release.
-- **Branch rules:** require the check *ESLint, TypeScript and build* for `main`.
+- **npm trusted publishing** – no npm token in the repository: on npmjs.com → package `twitch-dev-types` →
+  *Settings* → *Trusted Publisher* → *GitHub Actions*: organization or user `twive-app`, repository
+  `twitch-dev-types`, workflow filename `release.yml`, environment empty. npm then accepts publishes only from this
+  workflow (OIDC, `id-token: write`) and adds the provenance itself. Set it up shortly before the first release:
+  a configuration that hasn't published within 48 hours expires. Afterwards *Publishing access* → *Require
+  two-factor authentication and disallow tokens* blocks every other way to publish.
+- **Tags and release commit:** the workflow pushes the release commit to `main` and the `v*` tag with the
+  `GITHUB_TOKEN`. Rulesets for `main` (required checks, pull requests) and `v*` tags need *GitHub Actions* in their
+  bypass list, otherwise the release fails after publishing. Only maintainers can start the workflow by hand.
+- **Branch rules:** require the check *ESLint, TypeScript and build* for `main`. Don't require approving reviews for
+  `main` (or allow GitHub Actions to bypass them) – the automatic merge of changelog pull requests uses the
+  `GITHUB_TOKEN`, which can't approve. To review every changelog pull request yourself, set `AUTO_MERGE: "false"` in
+  `twitch-changelog.yml` instead.
+- **Twitch changelog automation:** the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token` with a Claude
+  Pro/Max subscription) and *Settings → Actions → General → Workflow permissions*: *Allow GitHub Actions to create
+  and approve pull requests* (greyed out → enable it in the organization settings first). No ruleset may block pushes to `twitch-changelog/*` and `automation/state`.
 - **Security:** *Settings → Security* (Advanced Security / Code security): enable the dependency graph, Dependabot
   alerts and private vulnerability reporting (`SECURITY.md` links to it).
+- **v2:** the last tag is `v1.6.2`. Merge the v2 rework into `main` with `[major]` in the merge commit message (see
+  [Major release](#major-release)), otherwise it is released as `1.7.0`.
 
-## 7. Checklist
+## 7. Checklist for a pull request
 
-- [ ] Version in `package.json` bumped on `main`, CI green
-- [ ] Tag `vX.Y.Z` created and pushed, matches `package.json`
-- [ ] Release created, release notes written (features, fixes, breaking changes), pre-release flag correct
-- [ ] Release published, *Release Flows* workflow green
-- [ ] `npm view twitch-dev-types dist-tags` shows the version under `latest` (or `next`)
+- [ ] Every commit is a conventional commit with the right type (see [Versioning](#1-versioning)), breaking changes
+  with `!` and a `BREAKING CHANGE:` footer that says what users have to change (released as a minor version)
+- [ ] `[major]` only in the merge commit of a complete rework
+- [ ] The version in `package.json` is unchanged – only the release workflow bumps it
+- [ ] Merged with a merge commit (or a squash with a conventional title) – a squash with a title like
+  `Twitch changelog 2026-11-24` releases nothing

@@ -2,7 +2,7 @@
     "$schema": "https://json.schemastore.org/package.json",
     "name": "twitch-dev-types",
     "description": "Up-to-date Twitch Typings based on the official Twitch Dev Docs",
-    "version": "2.0.0-pre1",
+    "version": "1.6.2",
     "main": "./index.js",
     "types": "./index.d.ts",
     "sideEffects": false,
@@ -54,20 +54,22 @@
     "devDependencies": {
         "@commitlint/cli": "^21.2.2",
         "@commitlint/config-angular": "^21.2.2",
+        "@semantic-release/git": "^11.0.1",
         "@typescript-eslint/eslint-plugin": "^8.70.0",
         "@typescript-eslint/parser": "^8.70.0",
+        "conventional-changelog-conventionalcommits": "^10.4.1",
         "eslint": "^10.10.0",
         "eslint-plugin-unicorn": "^75.0.0",
         "husky": "^9.1.7",
         "jiti": "^2.7.0",
         "lint-staged": "^17.5.1",
+        "semantic-release": "^25.0.9",
         "typescript": "^6.0.3",
         "typescript-eslint": "^8.69.0"
     },
     "publishConfig": {
         "provenance": true,
-        "access": "public",
-        "registry": "https://registry.npmjs.org"
+        "access": "public"
     },
     "repository": {
         "type": "git",

@@ -1,0 +1,88 @@
+name: Release
+
+# Releases main to npm with semantic-release (release.config.mjs): the version comes from the commits since the last
+# tag (fix and docs(api|authentication|eventsub) → patch, feat and breaking changes → minor). The major version only
+# changes on purpose – "[major]" in the merge commit or the "major" input of a manual run. It creates the tag vX.Y.Z,
+# the GitHub release with generated notes, publishes to npm (latest, with provenance) and commits the new version in
+# package.json to main ("chore(release): vX.Y.Z [skip ci]"). No CHANGELOG.md. Nothing to release → no release.
+#
+# Runs after every push to main (a merged pull request – yours, a contributor's or a Twitch changelog one), every
+# Monday as a safety net, and by hand. Pushes without releasable commits end without a release.
+on:
+  # A push and not pull_request: closed, because semantic-release never publishes from a pull_request run. Pushes
+  # with the GITHUB_TOKEN (automatic merges, the release commit) start no workflow – twitch-changelog.yml starts this
+  # one directly after its automatic merge.
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "43 6 * * 1" # Mondays
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only show the next version and the release notes"
+        type: boolean
+        default: false
+      major:
+        description: "Major release (X + 1).0.0 – only for a complete rework of the package"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release to npm
+
+    runs-on: ubuntu-latest
+
+    if: github.repository_owner == 'twive-app' && github.ref == 'refs/heads/main'
+
+    timeout-minutes: 15
+
+    permissions:
+      contents: write        # release commit on main, tag and GitHub release
+      issues: write          # comment on and label the released issues
+      pull-requests: write   # comment on and label the released pull requests
+      id-token: write        # npm trusted publishing (OIDC) – no npm token, provenance included
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Update npm
+        run: npm install --global npm@11
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: ESLint check
+        run: npm run lint:check
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Build package
+        run: npm run build
+
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # No NPM_TOKEN: npm trusts this workflow (trusted publishing, see .github/RELEASING.md).
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+          # A major release only when asked for: the "major" input or "[major]" in the pushed (merge) commit.
+          RELEASE_MAJOR: ${{ inputs.major || (github.event_name == 'push' && contains(github.event.head_commit.message, '[major]')) }}
+        run: npx semantic-release $DRY_RUN
