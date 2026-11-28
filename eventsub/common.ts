@@ -100,13 +100,14 @@ export type EventSubEventPayload = AutomodMessageHoldEvent
     | ChannelBitsUseEvent
     | ChannelChatClearEvent
     | ChannelChatClearUserMessagesEvent
-    | ChannelChatMessageEvent
     | ChannelChatMessageDeleteEvent
+    | ChannelChatMessageEvent
     | ChannelChatNotificationEvent
     | ChannelChatSettingsUpdateEvent
     | ChannelChatUserMessageHoldEvent
     | ChannelChatUserMessageUpdateEvent
     | ChannelCheerEvent
+    | ChannelCustomPowerUpRedemptionAddEvent
     | ChannelFollowEvent
     | ChannelGoalBeginEvent
     | ChannelGoalEndEvent
@@ -126,7 +127,6 @@ export type EventSubEventPayload = AutomodMessageHoldEvent
     | ChannelPointsCustomRewardRedemptionUpdateEvent
     | ChannelPointsCustomRewardRemoveEvent
     | ChannelPointsCustomRewardUpdateEvent
-    | ChannelCustomPowerUpRedemptionAddEvent
     | ChannelPollBeginEvent
     | ChannelPollEndEvent
     | ChannelPollProgressEvent

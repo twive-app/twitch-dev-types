@@ -67,25 +67,32 @@ export interface AutomodSettingsUpdateCondition extends BroadcasterCondition, Mo
 export interface AutomodTermsUpdateCondition extends BroadcasterCondition, ModeratorCondition {}
 
 /**
- * The condition of the *Channel Ad Break Begin* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-ad-break-begin
- */
-export interface ChannelAdBreakBeginCondition extends BroadcasterCondition {}
-
-/**
- * The condition of the *Channel Ban* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/channel-moderation#channel-ban
- */
-export interface ChannelBanCondition extends BroadcasterCondition {}
-
-/**
  * The condition of the *Channel Bits Use* subscription type.
  *
  * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
 export interface ChannelBitsUseCondition extends BroadcasterCondition {}
+
+/**
+ * The condition of the *Channel Update* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-update
+ */
+export interface ChannelUpdateCondition extends BroadcasterCondition {}
+
+/**
+ * The condition of the *Channel Follow* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-follow
+ */
+export interface ChannelFollowCondition extends BroadcasterCondition, ModeratorCondition {}
+
+/**
+ * The condition of the *Channel Ad Break Begin* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-ad-break-begin
+ */
+export interface ChannelAdBreakBeginCondition extends BroadcasterCondition {}
 
 /**
  * The condition of the *Channel Chat Clear* subscription type.
@@ -144,6 +151,27 @@ export interface ChannelChatUserMessageHoldCondition extends BroadcasterConditio
 export interface ChannelChatUserMessageUpdateCondition extends BroadcasterCondition, UserCondition {}
 
 /**
+ * The condition of the *Channel Shared Chat Session Begin* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/chat#channel-shared-chat-begin
+ */
+export interface ChannelSharedChatSessionBeginCondition extends BroadcasterCondition {}
+
+/**
+ * The condition of the *Channel Shared Chat Session Update* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/chat#channel-shared-chat-update
+ */
+export interface ChannelSharedChatSessionUpdateCondition extends BroadcasterCondition {}
+
+/**
+ * The condition of the *Channel Shared Chat Session End* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/chat#channel-shared-chat-end
+ */
+export interface ChannelSharedChatSessionEndCondition extends BroadcasterCondition {}
+
+/**
  * The condition of the *Channel Subscribe* subscription type.
  *
  * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-subscribe
@@ -179,18 +207,33 @@ export interface ChannelSubscriptionMessageCondition extends BroadcasterConditio
 export interface ChannelCheerCondition extends BroadcasterCondition {}
 
 /**
- * The condition of the *Channel Update* subscription type.
+ * The condition of the *Channel Raid* subscription type.
  *
- * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-update
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-raid
  */
-export interface ChannelUpdateCondition extends BroadcasterCondition {}
+export interface ChannelRaidCondition {
+    /**
+     * The ID of the broadcaster whose outgoing raids you want to get notifications for.
+     *
+     * @remarks Use this parameter if you want to know when a specific broadcaster raids another broadcaster.
+     * The channel raid condition must include either *from_broadcaster_user_id* or *to_broadcaster_user_id*.
+     */
+    from_broadcaster_user_id?: string;
+    /**
+     * The broadcaster user ID that received the channel raid you want to get notifications for.
+     *
+     * @remarks Use this parameter if you want to know when a specific broadcaster is raided by another broadcaster.
+     * The channel raid condition must include either *from_broadcaster_user_id* or *to_broadcaster_user_id*.
+     */
+    to_broadcaster_user_id?: string;
+}
 
 /**
- * The condition of the *Channel Follow* subscription type.
+ * The condition of the *Channel Ban* subscription type.
  *
- * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-follow
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel-moderation#channel-ban
  */
-export interface ChannelFollowCondition extends BroadcasterCondition, ModeratorCondition {}
+export interface ChannelBanCondition extends BroadcasterCondition {}
 
 /**
  * The condition of the *Channel Unban* subscription type.
@@ -212,28 +255,6 @@ export interface ChannelUnbanRequestCreateCondition extends BroadcasterCondition
  * @see https://dev.twitch.tv/docs/eventsub/reference/channel-moderation#channel-unban-request-resolve
  */
 export interface ChannelUnbanRequestResolveCondition extends BroadcasterCondition, ModeratorCondition {}
-
-/**
- * The condition of the *Channel Raid* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-raid
- */
-export interface ChannelRaidCondition {
-    /**
-     * The ID of the broadcaster whose outgoing raids you want to get notifications for.
-     *
-     * @remarks Use this parameter if you want to know when a specific broadcaster raids another broadcaster.
-     * The channel raid condition must include either *from_broadcaster_user_id* or *to_broadcaster_user_id*.
-     */
-    from_broadcaster_user_id?: string;
-    /**
-     * The broadcaster user ID that received the channel raid you want to get notifications for.
-     *
-     * @remarks Use this parameter if you want to know when a specific broadcaster is raided by another broadcaster.
-     * The channel raid condition must include either *from_broadcaster_user_id* or *to_broadcaster_user_id*.
-     */
-    to_broadcaster_user_id?: string;
-}
 
 /**
  * The condition of the *Channel Moderate* subscription type.
@@ -408,27 +429,6 @@ export interface ChannelPredictionLockCondition extends BroadcasterCondition {}
 export interface ChannelPredictionEndCondition extends BroadcasterCondition {}
 
 /**
- * The condition of the *Channel Shared Chat Session Begin* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/chat#channel-shared-chat-begin
- */
-export interface ChannelSharedChatSessionBeginCondition extends BroadcasterCondition {}
-
-/**
- * The condition of the *Channel Shared Chat Session Update* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/chat#channel-shared-chat-update
- */
-export interface ChannelSharedChatSessionUpdateCondition extends BroadcasterCondition {}
-
-/**
- * The condition of the *Channel Shared Chat Session End* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/chat#channel-shared-chat-end
- */
-export interface ChannelSharedChatSessionEndCondition extends BroadcasterCondition {}
-
-/**
  * The condition of the *Channel Suspicious User Message* subscription type.
  *
  * @see https://dev.twitch.tv/docs/eventsub/reference/channel-moderation#channel-suspicious-user-message
@@ -441,34 +441,6 @@ export interface ChannelSuspiciousUserMessageCondition extends BroadcasterCondit
  * @see https://dev.twitch.tv/docs/eventsub/reference/channel-moderation#channel-suspicious-user-update
  */
 export interface ChannelSuspiciousUserUpdateCondition extends BroadcasterCondition, ModeratorCondition {}
-
-/**
- * The condition of the *Shield Mode Begin* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/channel-moderation#channel-shield-mode-begin
- */
-export interface ChannelShieldModeBeginCondition extends BroadcasterCondition, ModeratorCondition {}
-
-/**
- * The condition of the *Shield Mode End* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/channel-moderation#channel-shield-mode-end
- */
-export interface ChannelShieldModeEndCondition extends BroadcasterCondition, ModeratorCondition {}
-
-/**
- * The condition of the *Shoutout Create* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-shoutout-create
- */
-export interface ChannelShoutoutCreateCondition extends BroadcasterCondition, ModeratorCondition {}
-
-/**
- * The condition of the *Shoutout Received* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-shoutout-receive
- */
-export interface ChannelShoutoutReceiveCondition extends BroadcasterCondition, ModeratorCondition {}
 
 /**
  * The condition of the *Channel VIP Add* subscription type.
@@ -497,6 +469,34 @@ export interface ChannelWarningAcknowledgeCondition extends BroadcasterCondition
  * @see https://dev.twitch.tv/docs/eventsub/reference/channel-moderation#channel-warning-send
  */
 export interface ChannelWarningSendCondition extends BroadcasterCondition, ModeratorCondition {}
+
+/**
+ * The condition of the *Charity Donation* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/charity#channel-charity-campaign-donate
+ */
+export interface CharityDonationCondition extends BroadcasterCondition {}
+
+/**
+ * The condition of the *Charity Campaign Start* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/charity#channel-charity-campaign-start
+ */
+export interface CharityCampaignStartCondition extends BroadcasterCondition {}
+
+/**
+ * The condition of the *Charity Campaign Progress* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/charity#channel-charity-campaign-progress
+ */
+export interface CharityCampaignProgressCondition extends BroadcasterCondition {}
+
+/**
+ * The condition of the *Charity Campaign Stop* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/charity#channel-charity-campaign-stop
+ */
+export interface CharityCampaignStopCondition extends BroadcasterCondition {}
 
 /**
  * The condition of the *Conduit Shard Disabled* subscription type.
@@ -582,6 +582,34 @@ export interface HypeTrainProgressCondition extends BroadcasterCondition {}
 export interface HypeTrainEndCondition extends BroadcasterCondition {}
 
 /**
+ * The condition of the *Shield Mode Begin* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel-moderation#channel-shield-mode-begin
+ */
+export interface ChannelShieldModeBeginCondition extends BroadcasterCondition, ModeratorCondition {}
+
+/**
+ * The condition of the *Shield Mode End* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel-moderation#channel-shield-mode-end
+ */
+export interface ChannelShieldModeEndCondition extends BroadcasterCondition, ModeratorCondition {}
+
+/**
+ * The condition of the *Shoutout Create* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-shoutout-create
+ */
+export interface ChannelShoutoutCreateCondition extends BroadcasterCondition, ModeratorCondition {}
+
+/**
+ * The condition of the *Shoutout Received* subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-shoutout-receive
+ */
+export interface ChannelShoutoutReceiveCondition extends BroadcasterCondition, ModeratorCondition {}
+
+/**
  * The condition of the *Stream Online* subscription type.
  *
  * @see https://dev.twitch.tv/docs/eventsub/reference/stream#stream-online
@@ -636,31 +664,3 @@ export interface UserUpdateCondition extends UserCondition {}
  * @see https://dev.twitch.tv/docs/eventsub/reference/user#user-whisper-message
  */
 export interface WhisperReceivedCondition extends UserCondition {}
-
-/**
- * The condition of the *Charity Donation* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/charity#channel-charity-campaign-donate
- */
-export interface CharityDonationCondition extends BroadcasterCondition {}
-
-/**
- * The condition of the *Charity Campaign Progress* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/charity#channel-charity-campaign-progress
- */
-export interface CharityCampaignProgressCondition extends BroadcasterCondition {}
-
-/**
- * The condition of the *Charity Campaign Start* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/charity#channel-charity-campaign-start
- */
-export interface CharityCampaignStartCondition extends BroadcasterCondition {}
-
-/**
- * The condition of the *Charity Campaign Stop* subscription type.
- *
- * @see https://dev.twitch.tv/docs/eventsub/reference/charity#channel-charity-campaign-stop
- */
-export interface CharityCampaignStopCondition extends BroadcasterCondition {}

@@ -762,64 +762,64 @@ export type EventSubSubscriptionCondition = AutomodMessageHoldCondition
     | ChannelChatSettingsUpdateCondition
     | ChannelChatUserMessageHoldCondition
     | ChannelChatUserMessageUpdateCondition
-    | ChannelSubscribeCondition
-    | ChannelSubscriptionEndCondition
-    | ChannelSubscriptionGiftCondition
-    | ChannelSubscriptionMessageCondition
     | ChannelCheerCondition
-    | ChannelUpdateCondition
+    | ChannelCustomPowerUpRedemptionAddCondition
     | ChannelFollowCondition
-    | ChannelUnbanCondition
-    | ChannelUnbanRequestCreateCondition
-    | ChannelUnbanRequestResolveCondition
-    | ChannelRaidCondition
+    | ChannelGoalsCondition
+    | ChannelGuestStarGuestUpdateCondition
+    | ChannelGuestStarSessionBeginCondition
+    | ChannelGuestStarSessionEndCondition
+    | ChannelGuestStarSettingsUpdateCondition
     | ChannelModerateCondition
     | ChannelModeratorAddCondition
     | ChannelModeratorRemoveCondition
-    | ChannelGoalsCondition
-    | ChannelGuestStarSessionBeginCondition
-    | ChannelGuestStarSessionEndCondition
-    | ChannelGuestStarGuestUpdateCondition
-    | ChannelGuestStarSettingsUpdateCondition
     | ChannelPointsAutomaticRewardRedemptionAddCondition
     | ChannelPointsCustomRewardAddCondition
-    | ChannelPointsCustomRewardUpdateCondition
-    | ChannelPointsCustomRewardRemoveCondition
     | ChannelPointsCustomRewardRedemptionAddCondition
     | ChannelPointsCustomRewardRedemptionUpdateCondition
-    | ChannelCustomPowerUpRedemptionAddCondition
-    | CharityCampaignProgressCondition
-    | CharityCampaignStartCondition
-    | CharityCampaignStopCondition
-    | CharityDonationCondition
+    | ChannelPointsCustomRewardRemoveCondition
+    | ChannelPointsCustomRewardUpdateCondition
     | ChannelPollBeginCondition
-    | ChannelPollProgressCondition
     | ChannelPollEndCondition
+    | ChannelPollProgressCondition
     | ChannelPredictionBeginCondition
-    | ChannelPredictionProgressCondition
-    | ChannelPredictionLockCondition
     | ChannelPredictionEndCondition
+    | ChannelPredictionLockCondition
+    | ChannelPredictionProgressCondition
+    | ChannelRaidCondition
     | ChannelSharedChatSessionBeginCondition
-    | ChannelSharedChatSessionUpdateCondition
     | ChannelSharedChatSessionEndCondition
-    | ChannelSuspiciousUserMessageCondition
-    | ChannelSuspiciousUserUpdateCondition
+    | ChannelSharedChatSessionUpdateCondition
     | ChannelShieldModeBeginCondition
     | ChannelShieldModeEndCondition
     | ChannelShoutoutCreateCondition
     | ChannelShoutoutReceiveCondition
+    | ChannelSubscribeCondition
+    | ChannelSubscriptionEndCondition
+    | ChannelSubscriptionGiftCondition
+    | ChannelSubscriptionMessageCondition
+    | ChannelSuspiciousUserMessageCondition
+    | ChannelSuspiciousUserUpdateCondition
+    | ChannelUnbanCondition
+    | ChannelUnbanRequestCreateCondition
+    | ChannelUnbanRequestResolveCondition
+    | ChannelUpdateCondition
     | ChannelVIPAddCondition
     | ChannelVIPRemoveCondition
     | ChannelWarningAcknowledgeCondition
     | ChannelWarningSendCondition
+    | CharityCampaignProgressCondition
+    | CharityCampaignStartCondition
+    | CharityCampaignStopCondition
+    | CharityDonationCondition
     | ConduitShardDisabledCondition
     | DropEntitlementGrantCondition
     | ExtensionBitsTransactionCreateCondition
     | HypeTrainBeginCondition
-    | HypeTrainProgressCondition
     | HypeTrainEndCondition
-    | StreamOnlineCondition
+    | HypeTrainProgressCondition
     | StreamOfflineCondition
+    | StreamOnlineCondition
     | UserAuthorizationGrantCondition
     | UserAuthorizationRevokeCondition
     | UserUpdateCondition
