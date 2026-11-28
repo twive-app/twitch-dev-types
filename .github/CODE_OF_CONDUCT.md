@@ -42,6 +42,17 @@ This Code of Conduct applies within all project spaces—such as GitHub issues, 
 communication channels used by the project—as well as in public spaces when an individual is officially representing 
 the project.
 
+## Enforcement / Reporting
+
+If you experience or witness behavior that violates this Code of Conduct, please report it **privately** to the
+maintainers of the [twive-app](https://github.com/twive-app) organization on GitHub – don't discuss it in a public
+issue or pull request. Contact a maintainer directly through GitHub, or use
+[Report content](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam) on
+the comment, issue or pull request in question.
+
+All reports will be reviewed and investigated promptly and fairly. Maintainers will respect the privacy and security of
+the reporter of any incident.
+
 ## Guidelines
 
 Project maintainers will follow these Community Impact Guidelines in determining the consequences for any action they 
