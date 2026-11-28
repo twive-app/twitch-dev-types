@@ -1,4 +1,4 @@
-import type {RESTPaginatedResponseBody, RESTPaginationQueryParams} from "../common";
+import type {RESTPaginationQueryParams, RESTResponseBody} from "../common";
 
 /**
  * An item in the list of broadcasters that are streaming live and that have installed or activated the extension.
@@ -49,4 +49,12 @@ export interface RESTGetExtensionLiveChannelsQueryParams extends RESTPaginationQ
  *
  * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-live-channels
  */
-export interface RESTGetExtensionLiveChannelsResponseBody extends RESTPaginatedResponseBody<APIExtensionLiveChannel> {}
+export interface RESTGetExtensionLiveChannelsResponseBody extends RESTResponseBody<APIExtensionLiveChannel> {
+    /**
+     * This field contains the cursor used to page through the results.
+     *
+     * @remarks The field is empty if there are no more pages left to page through.
+     * Note that this field is a string compared to other endpoints that use a **Pagination** object.
+     */
+    pagination: string;
+}

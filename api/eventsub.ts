@@ -1,10 +1,12 @@
 import type {
+    EventSubConduitTransport,
     EventSubSubscription,
     EventSubSubscriptionCondition,
     EventSubSubscriptionStatus,
-    EventSubSubscriptionTransport,
     EventSubSubscriptionType,
     EventSubSubscriptionVersion,
+    EventSubWebhookTransport,
+    EventSubWebSocketSubscriptionTransport,
 } from "../eventsub";
 import type {RESTPaginatedResponseBody, RESTResponseBody, RESTPaginationQueryParams} from "./common";
 
@@ -36,7 +38,7 @@ export interface RESTPostEventSubSubscriptionRequestBody {
     /**
      * The transport details that you want Twitch to use when sending you notifications.
      */
-    transport: EventSubSubscriptionTransport;
+    transport: EventSubConduitTransport|EventSubWebhookTransport|EventSubWebSocketSubscriptionTransport;
     /**
      * Whether notifications are batched, so that a single notification can contain multiple events.
      *

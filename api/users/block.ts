@@ -1,4 +1,4 @@
-import type {RESTResponseBody, RESTPaginationQueryParams} from "../common";
+import type {RESTPaginatedResponseBody, RESTPaginationQueryParams} from "../common";
 
 /**
  * An item in the list of blocked users.
@@ -52,7 +52,7 @@ export interface RESTGetUserBlockListQueryParams extends RESTPaginationQueryPara
  *
  * @see https://dev.twitch.tv/docs/api/reference/users#get-user-block-list
  */
-export interface RESTGetUserBlockListResponseBody extends RESTResponseBody<APIBlockedUser> {}
+export interface RESTGetUserBlockListResponseBody extends RESTPaginatedResponseBody<APIBlockedUser> {}
 
 /**
  * The location where the harassment took place that is causing the broadcaster to block the user.

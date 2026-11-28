@@ -1,4 +1,3 @@
-import type {RESTResponseBody} from "../common";
 
 /**
  * The Hex color code that the user uses in chat for their name.
@@ -120,7 +119,14 @@ export interface RESTGetUserChatColorQueryParams {
  *
  * @see https://dev.twitch.tv/docs/api/reference/chat#get-user-chat-color
  */
-export interface RESTGetUserChatColorResponseBody extends RESTResponseBody<APIUserChatColorInfo> {}
+export interface RESTGetUserChatColorResponseBody {
+    /**
+     * The list of users and the color code they use for their name.
+     *
+     * @remarks Is **null** if none of the specified users were found.
+     */
+    data: APIUserChatColorInfo[]|null;
+}
 
 /**
  * The query parameters for the *Update User Chat Color* endpoint.

@@ -3,6 +3,7 @@ export * from "./badges";
 export * from "./chatters";
 export * from "./emotes";
 export * from "./messages";
+export * from "./pinnedMessages";
 export * from "./settings";
 export * from "./sharedSession";
 export * from "./shoutout";

@@ -245,7 +245,23 @@ export interface APIUnsuccessfulConduitShardUpdateError {
     /**
      * Error codes used to represent a specific error condition while attempting to update shards.
      */
-    code: string;
+    code: APIUnsuccessfulConduitShardUpdateErrorCode;
+}
+
+/**
+ * The error codes of an unsuccessful shard update.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/conduits#update-conduit-shards
+ */
+export enum APIUnsuccessfulConduitShardUpdateErrorCode {
+    /**
+     * A parameter of the shard update is not valid.
+     */
+    InvalidParameter = "invalid_parameter",
+    /**
+     * An internal error occurred while updating the shard.
+     */
+    InternalError = "internal_error",
 }
 
 /**
