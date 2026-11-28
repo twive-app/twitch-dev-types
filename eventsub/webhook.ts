@@ -2,7 +2,9 @@ import type {EventSubEventPayload, EventSubTransportMethod} from "./common";
 import type {EventSubSubscription} from "./subscription";
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events/
+ * The types of messages that Twitch sends to your webhook callback, set in the *Twitch-Eventsub-Message-Type* header.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events#list-of-request-headers
  */
 export enum EventSubWebhookMessageType {
     /**
@@ -22,7 +24,9 @@ export enum EventSubWebhookMessageType {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events/#list-of-request-headers
+ * The headers that Twitch sends in the request to your webhook callback.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events#list-of-request-headers
  */
 export enum EventSubWebhookRequestHeader {
     /**
@@ -52,6 +56,9 @@ export enum EventSubWebhookRequestHeader {
      * The subscription type you subscribed to.
      */
     TwitchEventSubSubscriptionType = "twitch-eventsub-subscription-type",
+    /**
+     * Whether the notifications of the subscription are batched.
+     */
     TwitchEventSubSubscriptionIsBatchingEnabled = "twitch-eventsub-subscription-is-batching-enabled",
     /**
      * The version number that identifies the definition of the subscription request.
@@ -62,7 +69,9 @@ export enum EventSubWebhookRequestHeader {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events/#processing-an-event
+ * The transport of a subscription that sends notifications to a webhook callback.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events#processing-an-event
  */
 export interface EventSubWebhookSubscriptionTransport {
     /**
@@ -76,7 +85,9 @@ export interface EventSubWebhookSubscriptionTransport {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events/#processing-an-event
+ * The request body of a notification message.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events#processing-an-event
  */
 export interface EventSubWebhookNotificationRequestBody {
     /**
@@ -90,7 +101,30 @@ export interface EventSubWebhookNotificationRequestBody {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events/#responding-to-a-challenge-request
+ * The request body of a batched notification message.
+ *
+ * @remarks Subscription types whose notifications are batched, such as **drop.entitlement.grant**, send the events in
+ * the `events` array instead of the `event` field.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/drop#drop-entitlement-grant
+ */
+export interface EventSubWebhookBatchedNotificationRequestBody {
+    /**
+     * Metadata about the subscription.
+     */
+    subscription: Omit<EventSubSubscription, "transport"> & EventSubWebhookSubscriptionTransport;
+    /**
+     * The events of this notification.
+     *
+     * @remarks Notifications are batched, so a notification carries one or more events.
+     */
+    events: EventSubEventPayload[];
+}
+
+/**
+ * The request body of a challenge request that verifies that you own the webhook callback.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events#responding-to-a-challenge-request
  */
 export interface EventSubWebhookVerificationChallengeRequestBody {
     /**
@@ -104,7 +138,9 @@ export interface EventSubWebhookVerificationChallengeRequestBody {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events/#revoking-your-subscription
+ * The request body of a revocation message.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events#revoking-your-subscription
  */
 export interface EventSubWebhookRevokeSubscriptionRequestBody {
     /**
@@ -114,15 +150,20 @@ export interface EventSubWebhookRevokeSubscriptionRequestBody {
 }
 
 /**
+ * The request body that Twitch sends to your webhook callback.
+ *
  * @see https://dev.twitch.tv/docs/eventsub/handling-webhook-events
  */
 export type EventSubWebhookRequestBody =
     | EventSubWebhookNotificationRequestBody
+    | EventSubWebhookBatchedNotificationRequestBody
     | EventSubWebhookVerificationChallengeRequestBody
     | EventSubWebhookRevokeSubscriptionRequestBody;
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#transport
+ * The webhook transport of a subscription.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/eventsub#create-eventsub-subscription
  */
 export interface EventSubWebhookTransport {
     /**

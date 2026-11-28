@@ -1,6 +1,8 @@
-import type {EventBroadcasterInfo, EventUserInfo} from "../common";
+import type {EventBroadcaster, EventUser} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-vip-add-event
+ * The `channel.vip.add` subscription type sends a notification when a VIP is added to the channel.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-vip-add
  */
-export interface ChannelVIPAddEvent extends EventBroadcasterInfo, EventUserInfo {}
+export interface ChannelVIPAddEvent extends EventBroadcaster, EventUser {}

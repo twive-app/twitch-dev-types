@@ -1,44 +1,65 @@
-export interface EventBroadcasterInfo {
+/**
+ * The broadcaster fields that many event payloads contain.
+ *
+ * @remarks Usually the broadcaster specified in the subscription condition.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference
+ */
+export interface EventBroadcaster {
     /**
-     * The ID of the broadcaster.
+     * The broadcaster's user ID.
      */
     broadcaster_user_id: string;
     /**
-     * The login name of the broadcaster.
+     * The broadcaster's user login.
      */
     broadcaster_user_login: string;
     /**
-     * The display name of broadcaster.
+     * The broadcaster's display name.
      */
     broadcaster_user_name: string;
 }
 
-export interface EventUserInfo {
+/**
+ * The user fields that many event payloads contain.
+ *
+ * @remarks Which user this is depends on the event, for example the chatter, the follower or the banned user.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference
+ */
+export interface EventUser {
     /**
-     * The ID of the user.
+     * The user's ID.
      */
     user_id: string;
     /**
-     * The login name of the user.
+     * The user's login.
      */
     user_login: string;
     /**
-     * The display name of the user.
+     * The user's display name.
      */
     user_name: string;
 }
 
-export interface EventModeratorInfo {
+/**
+ * The moderator fields that many event payloads contain.
+ *
+ * @remarks The broadcaster or one of the broadcaster's moderators that performed the action.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference
+ */
+export interface EventModerator {
     /**
-     * The user ID of the moderator.
+     * The moderator's user ID.
      */
     moderator_user_id: string;
     /**
-     * The user login of the moderator.
+     * The moderator's user login.
      */
     moderator_user_login: string;
     /**
-     * The display name of the moderator.
+     * The moderator's display name.
      */
     moderator_user_name: string;
 }

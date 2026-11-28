@@ -1,9 +1,11 @@
-import type {EventBroadcasterInfo} from "../common";
+import type {EventBroadcaster} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-cheer-event
+ * The `channel.cheer` subscription type sends a notification when a user cheers on the specified channel.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-cheer
  */
-export interface ChannelCheerEvent extends EventBroadcasterInfo {
+export interface ChannelCheerEvent extends EventBroadcaster {
     /**
      * Whether the user cheered anonymously or not.
      */
@@ -17,17 +19,19 @@ export interface ChannelCheerEvent extends EventBroadcasterInfo {
     /**
      * The user login for the user who cheered on the specified channel.
      *
-     * @reamrks This is null if `is_anonymous` is true.
+     * @remarks This is null if `is_anonymous` is true.
      */
     user_login: string|null;
     /**
      * The user display name for the user who cheered on the specified channel.
      *
-     * @reamrks This is null if `is_anonymous` is true.
+     * @remarks This is null if `is_anonymous` is true.
      */
     user_name: string|null;
     /**
      * The message sent with the cheer.
+     *
+     * @remarks It includes the Cheermote text, such as **Cheer100**.
      */
     message: string;
     /**

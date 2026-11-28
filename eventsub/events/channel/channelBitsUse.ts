@@ -1,25 +1,49 @@
-import type {EventBroadcasterInfo, EventUserInfo} from "../common";
+import type {EventBroadcaster, EventUser} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-bits-use-event
+ * The types of Bits usage.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
 export enum ChannelBitsUseType {
+    /**
+     * The user cheered Bits in chat.
+     */
     Cheer = "cheer",
+    /**
+     * The user redeemed a Power-up with Bits.
+     */
     PowerUp = "power_up",
+    /**
+     * The user redeemed a Custom Power-up with Bits.
+     */
     CustomPowerUp = "custom_power_up",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-bits-use-event
+ * The type of message fragment.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
 export enum ChannelBitsUseMessageFragmentType {
+    /**
+     * The fragment is plain text.
+     */
     Text = "text",
+    /**
+     * The fragment is a Cheermote.
+     */
     Cheermote = "cheermote",
+    /**
+     * The fragment is an emote.
+     */
     Emote = "emote",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-bits-use-event
+ * The formats that the emote is available in.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
 export enum ChannelBitsUseMessageFragmentEmoteFormat {
     /**
@@ -33,7 +57,9 @@ export enum ChannelBitsUseMessageFragmentEmoteFormat {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-bits-use-event
+ * The metadata pertaining to the emote.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
 export interface ChannelBitsUseMessageFragmentEmote {
     /**
@@ -51,23 +77,25 @@ export interface ChannelBitsUseMessageFragmentEmote {
     /**
      * The formats that the emote is available in.
      *
-     * @remakrs For example, if the emote is available only as a static PNG, the array contains only static.
+     * @remarks For example, if the emote is available only as a static PNG, the array contains only static.
      * But if the emote is available as a static PNG and an animated GIF, the array contains static and animated.
      */
     format: ChannelBitsUseMessageFragmentEmoteFormat[];
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-bits-use-event
+ * The metadata pertaining to the cheermote.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
 export interface ChannelBitsUseMessageFragmentCheermote {
     /**
-     * The name portion of the Cheermote string that you use in chat to cheer Bits.
-     * The full Cheermote string is the concatenation of {prefix} + {number of Bits}.
+     * The name portion of the Cheermote string that you use in chat to cheer Bits, converted to lowercase.
      *
-     * @remarks For example, if the prefix is “Cheer” and you want to cheer 100 Bits, the full Cheermote string
-     * is Cheer100. When the Cheermote string is entered in chat, Twitch converts it to the image associated with the
-     * Bits tier that was cheered.
+     * @remarks The full Cheermote string is the concatenation of {prefix} + {number of Bits}.
+     * **For example**, if the prefix is "cheer" and you want to cheer 100 Bits, the full Cheermote string is cheer100.
+     * When the Cheermote string is entered in chat, Twitch converts it to the image associated with the Bits tier that
+     * was cheered.
      */
     prefix: string;
     /**
@@ -75,13 +103,19 @@ export interface ChannelBitsUseMessageFragmentCheermote {
      */
     bits: number;
     /**
-     * The tier level of the cheermote.
+     * The minimum number of Bits for the Cheermote tier that the cheer reached.
+     *
+     * @remarks For example, if a Cheermote's tiers start at 1, 100, 1000, 5000 and 10000 Bits, cheer150 has a `tier` of
+     * **100**.
+     * It matches the tier `id` in Get Cheermotes.
      */
     tier: number;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-bits-use-event
+ * A fragment of the chat message.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
 export interface ChannelBitsUseMessageFragment {
     /**
@@ -103,7 +137,9 @@ export interface ChannelBitsUseMessageFragment {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-bits-use-event
+ * An object that contains the user message and emote information needed to recreate the message.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
 export interface ChannelBitsUseMessage {
     /**
@@ -117,16 +153,29 @@ export interface ChannelBitsUseMessage {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-bits-use-event
+ * The types of Power-ups that can be redeemed with Bits.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
 export enum ChannelBitsUsePowerUpType {
+    /**
+     * The Message Effects Power-up.
+     */
     MessageEffect = "message_effect",
+    /**
+     * The On-Screen Celebration Power-up.
+     */
     Celebration = "celebration",
+    /**
+     * The Gigantify an Emote Power-up.
+     */
     GigantifyAnEmote = "gigantify_an_emote",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-bits-use-event
+ * Emote associated with the reward.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
 export interface ChannelBitsUsePowerUpEmote {
     /**
@@ -140,7 +189,9 @@ export interface ChannelBitsUsePowerUpEmote {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-bits-use-event
+ * Data about a default (i.e. built-in) Power-up.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
 export interface ChannelBitsUsePowerUp {
     /**
@@ -158,23 +209,35 @@ export interface ChannelBitsUsePowerUp {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-bits-use-event
+ * Data about a Custom Power-up.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
 export interface ChannelBitsUseCustomPowerUp {
     /**
-     * The title of the custom Power-up.
+     * The title of the Custom Power-up.
      */
     title: string;
     /**
-     * The ID of the custom Power-up.
+     * The ID of the Custom Power-up.
      */
     reward_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-bits-use-event
+ * The `channel.bits.use` subscription type sends a notification whenever Bits are used on a channel.
+ *
+ * @remarks This event is designed to be an all-purpose event for when Bits are used in a channel and might be updated
+ * in the future as more Twitch features use Bits.
+ * Currently, this event will be sent when a user: 1.
+ * Cheers 1.
+ * Uses a Power-up - Will not emit when a streamer uses a Power-up for free in their own channel. 1.
+ * Uses a Custom Power-Up - Will not emit when a streamer uses a Power-up for free in their own channel.
+ * Bits transactions via Twitch Extensions are not included in this subscription type.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-bits-use
  */
-export interface ChannelBitsUseEvent extends EventBroadcasterInfo, EventUserInfo {
+export interface ChannelBitsUseEvent extends EventBroadcaster, EventUser {
     /**
      * The number of Bits used.
      */
@@ -185,14 +248,18 @@ export interface ChannelBitsUseEvent extends EventBroadcasterInfo, EventUserInfo
     type: ChannelBitsUseType;
     /**
      * An object that contains the user message and emote information needed to recreate the message.
+     *
+     * @remarks If the user didn't include a message, `text` is an empty string.
+     * For example, On-Screen Celebration Power-ups and Custom Power-ups that don't require user input never include
+     * one.
      */
-    message: ChannelBitsUseMessage|null;
+    message: ChannelBitsUseMessage;
     /**
      * Data about a default (i.e. built-in) Power-up.
      */
     power_up: ChannelBitsUsePowerUp|null;
     /**
-     * Data about a custom Power-up.
+     * Data about a Custom Power-up.
      */
     custom_power_up: ChannelBitsUseCustomPowerUp|null;
 }
