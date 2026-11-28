@@ -1,0 +1,80 @@
+# The labels of this repository – synced to GitHub by workflows/labels.yml on every change on main.
+# Labels that aren't listed here are kept. "aliases" renames an existing label (its issues keep it).
+# The workflows rely on: bug, enhancement (issue forms), dependencies (Dependabot), claude, twitch-changelog,
+# breaking, api, eventsub, authentication, help wanted (automation) and released (semantic-release).
+
+# Kind
+- name: bug
+  color: d73a4a
+  description: A type is wrong or something doesn't work
+  aliases: [bugfix]
+- name: enhancement
+  color: a2eeef
+  description: A missing endpoint, EventSub type, scope or field
+  aliases: [features]
+- name: documentation
+  color: 0075ca
+  description: README, guides or JSDoc descriptions
+  aliases: [docs]
+- name: breaking
+  color: b60205
+  description: Changes code that users of the types already wrote
+- name: dependencies
+  color: 0366d6
+  description: Updates of dependencies or GitHub Actions
+- name: chore
+  color: ededed
+  description: Maintenance without changes for users of the types
+
+# Area
+- name: api
+  color: c5def5
+  description: Twitch API types in api/
+- name: eventsub
+  color: c5def5
+  description: EventSub types in eventsub/
+- name: authentication
+  color: c5def5
+  description: Authentication types in authentication/
+- name: ci
+  color: c5def5
+  description: Workflows, automation and releases
+
+# Status
+- name: needs info
+  color: fbca04
+  description: More information is needed – a docs link, an example response or the version
+- name: help wanted
+  color: 008672
+  description: Contributions welcome
+- name: good first issue
+  color: 7057ff
+  description: A small, clearly described task to get started
+- name: upstream
+  color: f9d0c4
+  description: The problem is on Twitch's side (API or docs)
+- name: released
+  color: 0e8a16
+  description: Released to npm
+
+# Automation
+- name: claude
+  color: d97757
+  description: Let Claude check and apply this issue (maintainers only)
+- name: twitch-changelog
+  color: 9146ff
+  description: A change from the Twitch changelog
+
+# Closed without a change
+- name: duplicate
+  color: cfd3d7
+  description: This issue or pull request already exists
+- name: invalid
+  color: e4e669
+  description: This doesn't seem right
+- name: wontfix
+  color: ffffff
+  description: This will not be worked on
+- name: question
+  color: d876e3
+  description: Further information is requested
