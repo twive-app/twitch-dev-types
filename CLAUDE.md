@@ -45,6 +45,7 @@ eventsub/events/             one folder per docs category (conduit.ts, drop.ts, 
                              one file per subscription type incl. its V2 payload, common.ts = EventBroadcaster/User/Moderator
 .github/CODEBASE.md          public structure & naming guide (keep in sync when conventions change)
 .github/AUTOMATION.md        public description of the changelog → npm pipeline with diagram (keep in sync)
+.github/RELEASING.md         maintainers: versioning, releases, setup (secrets, app, rulesets), operation
 .github/labels.yml           all labels (GitHub standard names + area/automation labels), synced by labels.yml
 .assets/automation-pipeline*.svg  the diagram of AUTOMATION.md (light + dark; text in Neulis Neue as outlines – a
                              text change needs the font, edit both files)
@@ -138,7 +139,7 @@ minor, `!`/`BREAKING CHANGE:` → also minor (listed in the notes); `docs:` with
 ruleset; `TWIVE_APP_ID`/`TWIVE_APP_PRIVATE_KEY`), npm `latest` via trusted publishing (OIDC, no `NPM_TOKEN`,
 provenance automatic) and the release commit
 `chore(release): vX.Y.Z [skip ci]` on `main` (`@semantic-release/git`, only `package.json`); a new release is
-announced in Discord (`scripts/discord-release.mjs`, secret `DISCORD_WEBHOOK_URL`, optional). No CHANGELOG.md. Never
+announced on Discord (message built by `scripts/discord-release.mjs`). No CHANGELOG.md. Never
 bump the version by hand. Config: `release.config.mjs`; `npm run release:preview [-- --major]` shows the next
 version and notes offline. Keep `conventional-changelog-conventionalcommits` on v9 (v10 breaks the notes generator).
 The major version (X) never changes automatically – only for a complete rework, via `[major]` in the merge commit or the `major` input of `release.yml`.
@@ -172,7 +173,7 @@ token `CLAUDE_CODE_OAUTH_TOKEN` (no API key) and a fixed tool allowlist per step
    `ci.yml` run → the workflow merges the pull request itself (merge commit, branch deleted) and starts `release.yml`
    via `workflow_dispatch` (its merge triggers no push workflow). Otherwise, the pull request waits for the maintainer.
 7. **release** – `release.yml` publishes to npm after every merge into `main` (and directly after the automatic
-   merge) and announces the release notes on Discord (`DISCORD_WEBHOOK_URL`). Breaking changes and anything Claude flagged are the only things that need a human.
+   merge) and announces the release on Discord. Breaking changes and anything Claude flagged are the only things that need a human.
 8. **help wanted** – a failed issue gets the label `help wanted` and a comment, so contributors can pick it up.
 
 `claude-issue.yml`: a maintainer labels a community issue `claude` → `/twitch-changelog-sync issue

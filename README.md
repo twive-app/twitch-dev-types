@@ -57,7 +57,7 @@ const body = await response.json();
 |-----------------------------------------|--------------------------------------------------------------------------------|
 | [Contributing](.github/CONTRIBUTING.md) | Ways to contribute, setup, commit rules, pull requests, AI tools               |
 | [Codebase](.github/CODEBASE.md)         | Project structure, naming conventions and type rules                           |
-| [Releasing](.github/RELEASING.md)       | Versioning and publishing to npm (maintainers)                                 |
+| [Releasing](.github/RELEASING.md)       | Versioning, releases, setup and operation (maintainers)                        |
 | [Automation](.github/AUTOMATION.md)     | Twitch changelog → issues → pull request → npm release → Discord, with diagram |
 | [Security](.github/SECURITY.md)         | Report vulnerabilities privately, not as an issue                              |
 
