@@ -56,10 +56,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24.x"
 
@@ -78,7 +78,7 @@ jobs:
 
       - name: Upload entries
         if: steps.check.outputs.count != '0'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: twitch-changelog-entries
           path: ${{ runner.temp }}/entries.json
@@ -132,7 +132,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
@@ -140,7 +140,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24.x"
 
@@ -150,7 +150,7 @@ jobs:
           npm install --global @anthropic-ai/claude-code
 
       - name: Download entries
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: twitch-changelog-entries
           path: ${{ runner.temp }}
