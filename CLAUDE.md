@@ -48,7 +48,7 @@ eventsub/events/             one folder per docs category (conduit.ts, drop.ts, 
 .github/labels.yml           all labels (GitHub standard names + area/automation labels), synced by labels.yml
 .assets/automation-pipeline*.svg  the diagram of AUTOMATION.md (light + dark; text in Neulis Neue as outlines – a
                              text change needs the font, edit both files)
-scripts/                     tooling for the workflows (plain Node.js, no deps) – not part of the package
+scripts/                     tooling for the workflows and release:preview (plain Node.js) – not part of the package
 .claude/skills/              the skills below – committed, the automation uses them too
 ```
 
@@ -139,8 +139,9 @@ ruleset; `TWIVE_APP_ID`/`TWIVE_APP_PRIVATE_KEY`), npm `latest` via trusted publi
 provenance automatic) and the release commit
 `chore(release): vX.Y.Z [skip ci]` on `main` (`@semantic-release/git`, only `package.json`); a new release is
 announced in Discord (`scripts/discord-release.mjs`, secret `DISCORD_WEBHOOK_URL`, optional). No CHANGELOG.md. Never
-bump the version by hand. Config: `release.config.mjs`. The major version (X) never changes automatically – only
-for a complete rework, via `[major]` in the merge commit or the `major` input of `release.yml`.
+bump the version by hand. Config: `release.config.mjs`; `npm run release:preview [-- --major]` shows the next
+version and notes offline. Keep `conventional-changelog-conventionalcommits` on v9 (v10 breaks the notes generator).
+The major version (X) never changes automatically – only for a complete rework, via `[major]` in the merge commit or the `major` input of `release.yml`.
 Commit types therefore matter: pick them by what changes for users of the types. Pull requests are merged with a
 merge commit (a squash keeps only the PR title). `ci.yml` runs lint, typecheck and build on every push/PR and
 commitlint on every pull request commit (Dependabot excluded).

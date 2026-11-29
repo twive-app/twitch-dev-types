@@ -82,6 +82,10 @@ gh workflow run release.yml -f dry_run=true
 gh workflow run release.yml
 ```
 
+Locally, before a merge, `npm run release:preview` shows the version and the release notes the merge of your branch
+would release – from the local git history, with the same plugins and rules (`release.config.mjs`), nothing is pushed
+or published. `npm run release:preview -- --major` shows it as a major release.
+
 There are no prereleases and no builds of other branches – only `main` is released.
 
 ### Major release
@@ -90,6 +94,7 @@ Only for a complete rework of the package. Two ways, both release `(X + 1).0.0` 
 
 - **With the merge:** put `[major]` into the merge commit message of the rework (e.g. the pull request title
   `feat: twitch-dev-types v2 [major]` with *Create a merge commit*). The release that the merge starts is a major one.
+- **Check it first:** `npm run release:preview -- --major` on the branch shows the version and the notes.
 - **By hand:** merge without releasing anything else in between, then *Actions → Release → Run workflow* with *major*
   (`gh workflow run release.yml -f major=true`, first with `-f dry_run=true` to check the version).
 
