@@ -170,7 +170,7 @@ token `CLAUDE_CODE_OAUTH_TOKEN` (no API key) and a fixed tool allowlist per step
    `ci.yml` run → the workflow merges the pull request itself (merge commit, branch deleted) and starts `release.yml`
    via `workflow_dispatch` (its merge triggers no push workflow). Otherwise, the pull request waits for the maintainer.
 7. **release** – `release.yml` publishes to npm after every merge into `main` (and directly after the automatic
-   merge). Breaking changes and anything Claude flagged are the only things that need a human.
+   merge) and announces the release notes on Discord (`DISCORD_WEBHOOK_URL`). Breaking changes and anything Claude flagged are the only things that need a human.
 8. **help wanted** – a failed issue gets the label `help wanted` and a comment, so contributors can pick it up.
 
 `claude-issue.yml`: a maintainer labels a community issue `claude` → `/twitch-changelog-sync issue

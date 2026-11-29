@@ -1,8 +1,8 @@
 # Automation
 
 How `twitch-dev-types` keeps up with Twitch on its own: from a new entry in the
-[Twitch changelog](https://dev.twitch.tv/docs/change-log/) to a new version on npm, plus community issues applied on
-request. Four workflows work together – [`twitch-changelog.yml`](workflows/twitch-changelog.yml),
+[Twitch changelog](https://dev.twitch.tv/docs/change-log/) to a new version on npm and its release notes on Discord,
+plus community issues applied on request. Four workflows work together – [`twitch-changelog.yml`](workflows/twitch-changelog.yml),
 [`claude-issue.yml`](workflows/claude-issue.yml), [`ci.yml`](workflows/ci.yml) and
 [`release.yml`](workflows/release.yml). Claude only does the parts that need understanding (comparing the docs with
 the code, writing the types) and runs with the maintainer's Claude subscription, not a paid API key.
@@ -23,7 +23,7 @@ the code, writing the types) and runs with the maintainer's Claude subscription,
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/twive-app/twitch-dev-types/main/.assets/automation-pipeline-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/twive-app/twitch-dev-types/main/.assets/automation-pipeline.svg">
-    <img src="https://raw.githubusercontent.com/twive-app/twitch-dev-types/main/.assets/automation-pipeline.svg" alt="Pipeline: check the Twitch changelog, Claude analyzes, one issue per change, Claude applies the issues, merge the pull request, release to npm" width="680"/>
+    <img src="https://raw.githubusercontent.com/twive-app/twitch-dev-types/main/.assets/automation-pipeline.svg" alt="Pipeline: check the Twitch changelog, Claude analyzes, one issue per change, Claude applies the issues, merge the pull request, release to npm, announce on Discord" width="680"/>
   </picture>
 </p>
 
@@ -102,7 +102,7 @@ Merging closes the issues. Otherwise, the pull request waits for the maintainer.
 Finally, the entry is recorded on `automation/state` (`changed`, `incomplete` or `up-to-date`, with the issue and pull
 request numbers) – once issues exist it is always recorded, so a re-run never opens them twice.
 
-### 6. Release – `release.yml`
+### 6. Release and announcement – `release.yml`
 
 [semantic-release](https://semantic-release.gitbook.io) takes the commits since the last tag, decides the version
 (table above; `docs:` without scope, `refactor`, `chore`, `ci` … don't release), then
@@ -111,7 +111,9 @@ request numbers) – once issues exist it is always recorded, so a re-run never 
 2. tags it `vX.Y.Z` and creates the GitHub release with generated notes,
 3. publishes to npm (`latest`, with provenance),
 4. comments on the released issues and pull requests and labels them `released`,
-5. announces the release in Discord with its notes (secret `DISCORD_WEBHOOK_URL`, optional).
+5. announces the release on Discord – one message with the release notes grouped by section and area, buttons to
+   the GitHub release and npm, the release time and the install command (secret `DISCORD_WEBHOOK_URL`; without it,
+   this step is skipped).
 
 It runs after every push to `main` (every merged pull request), right after the automatic merge (started by
 `twitch-changelog.yml`, because merges with the `GITHUB_TOKEN` trigger no push workflow), every Monday at 06:43 UTC as
