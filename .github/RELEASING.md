@@ -140,13 +140,28 @@ npm deprecate twitch-dev-types@X.Y.Z "Broken release, please update to X.Y.Z+1"
   workflow (OIDC, `id-token: write`) and adds the provenance itself. Set it up shortly before the first release:
   a configuration that hasn't published within 48 hours expires. Afterwards *Publishing access* → *Require
   two-factor authentication and disallow tokens* blocks every other way to publish.
-- **Tags and release commit:** the workflow pushes the release commit to `main` and the `v*` tag with the
-  `GITHUB_TOKEN`. Rulesets for `main` (required checks, pull requests) and `v*` tags need *GitHub Actions* in their
-  bypass list, otherwise the release fails after publishing. Only maintainers can start the workflow by hand.
-- **Branch rules:** require the check *ESLint, TypeScript and build* for `main`. Don't require approving reviews for
-  `main` (or allow GitHub Actions to bypass them) – the automatic merge of changelog pull requests uses the
-  `GITHUB_TOKEN`, which can't approve. To review every changelog pull request yourself, set `AUTO_MERGE: "false"` in
-  `twitch-changelog.yml` instead.
+- **GitHub App `twive-app`** (same name as the organization) – pushes the release commit and the tag and creates
+  the GitHub release as `twive-app[bot]`. The `GITHUB_TOKEN` can't bypass rulesets (it can't be added to a bypass
+  list), an app can:
+  1. Organization *twive-app → Settings → Developer settings → GitHub Apps → New GitHub App*: name `twive-app`,
+     homepage URL the repository, *Webhook* → *Active* off. *Repository permissions*: *Contents*, *Issues* and
+     *Pull requests* → *Read and write* (*Metadata: Read* is added itself). *Where can this GitHub App be
+     installed?* → *Only on this account*.
+  2. On the app's page: note the *App ID*, *Generate a private key* (downloads a `.pem` file).
+  3. *Install App* → the organization `twive-app` → *Only select repositories* → `twitch-dev-types`.
+  4. In the repository: *Settings → Secrets and variables → Actions* → variable `TWIVE_APP_ID` (the App ID) and
+     secret `TWIVE_APP_PRIVATE_KEY` (the whole content of the `.pem` file, then delete the file).
+- **Rulesets:**
+  - `main` (default branch): restrict deletions, block force pushes, require a pull request with **0** approvals
+    (the automatic merge of changelog pull requests uses the `GITHUB_TOKEN`, which can't approve), require the status
+    check *ESLint, TypeScript and build* – not *Commit messages*, it only runs for `pull_request` events and the
+    changelog pull requests start `ci.yml` by `workflow_dispatch`. Bypass list: the app **twive-app** (*Always
+    allow*) for the release commit. To review every changelog pull request yourself, set `AUTO_MERGE: "false"` in
+    `twitch-changelog.yml` instead of requiring approvals.
+  - Tags `v*`: restrict updates and deletions. No bypass needed – semantic-release only creates tags.
+  - No ruleset on `twitch-changelog/*`, `issue/*` and `automation/state`.
+
+  Only maintainers can start the workflow by hand.
 - **Twitch changelog automation:** the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token` with a Claude
   Pro/Max subscription) and *Settings → Actions → General → Workflow permissions*: *Allow GitHub Actions to create
   and approve pull requests* (greyed out → enable it in the organization settings first). No ruleset may block

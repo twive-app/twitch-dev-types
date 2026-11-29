@@ -134,8 +134,9 @@ the automatic merge of a changelog pull request (started by `twitch-changelog.ym
 (`dry_run`): the version
 comes from the commits since the last tag (`fix`, `perf` and `docs(api|authentication|eventsub)` → patch, `feat` →
 minor, `!`/`BREAKING CHANGE:` → also minor (listed in the notes); `docs:` without scope, `refactor`, `chore`, `ci` … → no release), then tag
-`vX.Y.Z`, GitHub release with generated notes, npm `latest` via trusted publishing (OIDC, no `NPM_TOKEN`, provenance
-automatic) and the release commit
+`vX.Y.Z`, GitHub release with generated notes (as the GitHub App `twive-app` – the only bypass of the `main`
+ruleset; `TWIVE_APP_ID`/`TWIVE_APP_PRIVATE_KEY`), npm `latest` via trusted publishing (OIDC, no `NPM_TOKEN`,
+provenance automatic) and the release commit
 `chore(release): vX.Y.Z [skip ci]` on `main` (`@semantic-release/git`, only `package.json`); a new release is
 announced in Discord (`scripts/discord-release.mjs`, secret `DISCORD_WEBHOOK_URL`, optional). No CHANGELOG.md. Never
 bump the version by hand. Config: `release.config.mjs`. The major version (X) never changes automatically – only

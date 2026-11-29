@@ -7,6 +7,10 @@ name: Release
 # package.json to main ("chore(release): vX.Y.Z [skip ci]"). No CHANGELOG.md. Nothing to release → no release.
 # A new release is announced in Discord with its notes (secret DISCORD_WEBHOOK_URL; skipped when it isn't set).
 #
+# semantic-release runs as the GitHub App twive-app (variable TWIVE_APP_ID, secret TWIVE_APP_PRIVATE_KEY): the
+# ruleset of main requires pull requests and status checks, and only an app can bypass it for the release commit –
+# the GITHUB_TOKEN can't be added to a bypass list.
+#
 # Runs after every push to main (a merged pull request – yours, a contributor's or a Twitch changelog one), every
 # Monday as a safety net, and by hand. Pushes without releasable commits end without a release.
 on:
@@ -47,16 +51,27 @@ jobs:
     timeout-minutes: 15
 
     permissions:
-      contents: write        # release commit on main, tag and GitHub release
-      issues: write          # comment on and label the released issues
-      pull-requests: write   # comment on and label the released pull requests
+      contents: read         # the release commit, tag and GitHub release use the twive-app token
       id-token: write        # npm trusted publishing (OIDC) – no npm token, provenance included
 
     steps:
+      # The token of twive-app pushes the release commit and the tag and creates the GitHub release.
+      - name: Create the twive-app token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.TWIVE_APP_ID }}
+          private-key: ${{ secrets.TWIVE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+
+      # The checkout keeps the twive-app token for git, so the push of the release commit bypasses the ruleset.
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -85,7 +100,7 @@ jobs:
 
       - name: Release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           # No NPM_TOKEN: npm trusts this workflow (trusted publishing, see .github/RELEASING.md).
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
           # A major release only when asked for: the "major" input or "[major]" in the pushed (merge) commit.

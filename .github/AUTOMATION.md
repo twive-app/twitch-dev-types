@@ -2,10 +2,11 @@
 
 How `twitch-dev-types` keeps up with Twitch on its own: from a new entry in the
 [Twitch changelog](https://dev.twitch.tv/docs/change-log/) to a new version on npm and its release notes on Discord,
-plus community issues applied on request. Four workflows work together – [`twitch-changelog.yml`](workflows/twitch-changelog.yml),
-[`claude-issue.yml`](workflows/claude-issue.yml), [`ci.yml`](workflows/ci.yml) and
-[`release.yml`](workflows/release.yml). Claude only does the parts that need understanding (comparing the docs with
-the code, writing the types) and runs with the maintainer's Claude subscription, not a paid API key.
+plus community issues applied on request. Four workflows work together –
+[`twitch-changelog.yml`](workflows/twitch-changelog.yml), [`claude-issue.yml`](workflows/claude-issue.yml),
+[`ci.yml`](workflows/ci.yml) and [`release.yml`](workflows/release.yml). Claude only does the parts that need
+understanding (comparing the docs with the code, writing the types) and runs with the maintainer's Claude subscription,
+not a paid API key.
 
 - [Overview](#overview)
 - [Step by step](#step-by-step)
@@ -163,6 +164,9 @@ These pull requests are **never merged automatically** – the request comes fro
 
 - Only people with triage or write access can add labels, so only maintainers can start Claude on an issue. The
   scheduled changelog runs and the releases only run in `twive-app/twitch-dev-types`, never in forks.
+- The release runs as the GitHub App `twive-app`, installed only on this repository with *Contents*, *Issues* and
+  *Pull requests*; its token is created per run and expires after an hour. It is the only actor that may push to
+  `main` without a pull request.
 - Pull requests from forks run `ci.yml` with the `pull_request` event – without secrets. No workflow uses
   `pull_request_target`.
 - Claude gets **no GitHub token**: the checkout keeps no credentials (`persist-credentials: false`), the token is
@@ -216,9 +220,11 @@ Once, in the repository settings:
   checkbox is greyed out, the organization controls it: enable it first in the organization settings
   (*twive-app → Settings → Actions → General*), then in the repository. The default *Read repository contents*
   permission can stay – every workflow requests the write permissions it needs itself.
-- **Rulesets:** no required approving reviews on `main` (the automatic merge uses the `GITHUB_TOKEN`); *GitHub
-  Actions* in the bypass list of rulesets for `main` and `v*` tags (release commit and tag); no ruleset on
-  `twitch-changelog/*` and `automation/state`.
+- **GitHub App `twive-app`:** variable `TWIVE_APP_ID` and secret `TWIVE_APP_PRIVATE_KEY` – `release.yml` pushes the
+  release commit with it (see [Releasing](RELEASING.md#6-once-before-the-first-automatic-release)).
+- **Rulesets:** no required approving reviews on `main` (the automatic merge uses the `GITHUB_TOKEN`), required check
+  *ESLint, TypeScript and build*, *twive-app* in the bypass list (release commit); no ruleset on `twitch-changelog/*`,
+  `issue/*` and `automation/state`.
 
 Scheduled workflows only run from the default branch – the automation starts once these files are on `main`.
 
