@@ -110,7 +110,8 @@ request numbers) – once issues exist it is always recorded, so a re-run never 
 1. commits the new version in `package.json` to `main` – `chore(release): vX.Y.Z [skip ci]`,
 2. tags it `vX.Y.Z` and creates the GitHub release with generated notes,
 3. publishes to npm (`latest`, with provenance),
-4. comments on the released issues and pull requests and labels them `released`.
+4. comments on the released issues and pull requests and labels them `released`,
+5. announces the release in Discord with its notes (secret `DISCORD_WEBHOOK_URL`, optional).
 
 It runs after every push to `main` (every merged pull request), right after the automatic merge (started by
 `twitch-changelog.yml`, because merges with the `GITHUB_TOKEN` trigger no push workflow), every Monday at 06:43 UTC as
@@ -198,6 +199,7 @@ new entries without running Claude.
 | `CLAUDE.md`, `.claude/skills/*`                          | the conventions Claude follows (naming, type rules, JSDoc, docs access)                                                                |
 | `.github/workflows/ci.yml`                               | ESLint, typecheck, build – also for the automation's pull requests; commitlint for every pull request                                  |
 | `.github/workflows/release.yml`, `release.config.mjs`    | semantic-release                                                                                                                       |
+| `.github/scripts/discord-release.mjs`                    | the Discord message of a new release (embed with the release notes)                                                                    |
 | `twitch-changelog.json` on the branch `automation/state` | processed entries – the memory of the automation                                                                                       |
 | `.twitch-changelog/` (gitignored)                        | working files of a run: `entry.md`, `changes.json`, issues, notes                                                                      |
 
@@ -207,6 +209,7 @@ Once, in the repository settings:
 
 - **Secret:** `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token` with a Claude Pro/Max subscription). npm needs no secret –
   `release.yml` publishes with npm trusted publishing (see [Releasing](RELEASING.md#6-once-before-the-first-automatic-release)).
+- **Secret (optional):** `DISCORD_WEBHOOK_URL` – the webhook of the Discord channel that announces new releases.
 - **Actions → General → Workflow permissions:** *Allow GitHub Actions to create and approve pull requests*. If the
   checkbox is greyed out, the organization controls it: enable it first in the organization settings
   (*twive-app → Settings → Actions → General*), then in the repository. The default *Read repository contents*

@@ -136,7 +136,8 @@ comes from the commits since the last tag (`fix`, `perf` and `docs(api|authentic
 minor, `!`/`BREAKING CHANGE:` → also minor (listed in the notes); `docs:` without scope, `refactor`, `chore`, `ci` … → no release), then tag
 `vX.Y.Z`, GitHub release with generated notes, npm `latest` via trusted publishing (OIDC, no `NPM_TOKEN`, provenance
 automatic) and the release commit
-`chore(release): vX.Y.Z [skip ci]` on `main` (`@semantic-release/git`, only `package.json`). No CHANGELOG.md. Never
+`chore(release): vX.Y.Z [skip ci]` on `main` (`@semantic-release/git`, only `package.json`); a new release is
+announced in Discord (`.github/scripts/discord-release.mjs`, secret `DISCORD_WEBHOOK_URL`, optional). No CHANGELOG.md. Never
 bump the version by hand. Config: `release.config.mjs`. The major version (X) never changes automatically – only
 for a complete rework, via `[major]` in the merge commit or the `major` input of `release.yml`.
 Commit types therefore matter: pick them by what changes for users of the types. Pull requests are merged with a

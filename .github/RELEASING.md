@@ -61,7 +61,9 @@ It checks out `main` and:
 4. commits the new version in `package.json` to `main` (`chore(release): vX.Y.Z [skip ci]`) – the tag points to
    this commit,
 5. publishes the package to npm with the dist-tag `latest` and provenance,
-6. comments on the released issues and pull requests and labels them `released`.
+6. comments on the released issues and pull requests and labels them `released`,
+7. announces the release in Discord – one message with the release notes, a link to the GitHub release and the
+   install command (only when the secret `DISCORD_WEBHOOK_URL` is set; a failed post only warns).
 
 Verify a release with:
 
@@ -147,7 +149,11 @@ npm deprecate twitch-dev-types@X.Y.Z "Broken release, please update to X.Y.Z+1"
   `twitch-changelog.yml` instead.
 - **Twitch changelog automation:** the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token` with a Claude
   Pro/Max subscription) and *Settings → Actions → General → Workflow permissions*: *Allow GitHub Actions to create
-  and approve pull requests* (greyed out → enable it in the organization settings first). No ruleset may block pushes to `twitch-changelog/*` and `automation/state`.
+  and approve pull requests* (greyed out → enable it in the organization settings first). No ruleset may block
+  pushes to `twitch-changelog/*` and `automation/state`.
+- **Discord announcement (optional):** in Discord, *Edit Channel → Integrations → Webhooks → New Webhook → Copy
+  Webhook URL*, then the repository secret `DISCORD_WEBHOOK_URL` with that URL. Without the secret, releases simply
+  aren't announced. Treat the URL like a password – anyone who has it can post in the channel.
 - **Security:** *Settings → Security* (Advanced Security / Code security): enable the dependency graph, Dependabot
   alerts and private vulnerability reporting (`SECURITY.md` links to it).
 - **v2:** the last tag is `v1.6.2`. Merge the v2 rework into `main` with `[major]` in the merge commit message (see
