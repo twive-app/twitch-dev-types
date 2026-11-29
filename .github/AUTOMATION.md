@@ -199,7 +199,7 @@ new entries without running Claude.
 | `CLAUDE.md`, `.claude/skills/*`                          | the conventions Claude follows (naming, type rules, JSDoc, docs access)                                                                |
 | `.github/workflows/ci.yml`                               | ESLint, typecheck, build – also for the automation's pull requests; commitlint for every pull request                                  |
 | `.github/workflows/release.yml`, `release.config.mjs`    | semantic-release                                                                                                                       |
-| `scripts/discord-release.mjs`                            | the Discord message of a new release (embed with the release notes)                                                                    |
+| `scripts/discord-release.mjs`                            | the Discord message of a new release (Components V2 container)                                                                         |
 | `twitch-changelog.json` on the branch `automation/state` | processed entries – the memory of the automation                                                                                       |
 | `.twitch-changelog/` (gitignored)                        | working files of a run: `entry.md`, `changes.json`, issues, notes                                                                      |
 

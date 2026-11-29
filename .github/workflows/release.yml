@@ -116,7 +116,13 @@ jobs:
           gh release view "$tag" --json tagName,body,url,publishedAt > "$RUNNER_TEMP/release.json"
           node scripts/discord-release.mjs "$RUNNER_TEMP/release.json" > "$RUNNER_TEMP/discord.json"
 
-          if ! curl -fsS -H "Content-Type: application/json" --data-binary "@$RUNNER_TEMP/discord.json" \
-            "$DISCORD_WEBHOOK_URL"; then
+          # Components V2: a webhook that no Discord app owns only sends components with with_components=true.
+          url="$DISCORD_WEBHOOK_URL"
+          case "$url" in
+            *\?*) url="$url&with_components=true" ;;
+            *) url="$url?with_components=true" ;;
+          esac
+
+          if ! curl -fsS -H "Content-Type: application/json" --data-binary "@$RUNNER_TEMP/discord.json" "$url"; then
             echo "::warning::Could not announce $tag on Discord – the release itself succeeded."
           fi
