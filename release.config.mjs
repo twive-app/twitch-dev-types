@@ -5,8 +5,20 @@
 // RELEASE_MAJOR=true for "[major]" in the merge commit or the "major" input of a manual run.
 const major = process.env.RELEASE_MAJOR === "true";
 
-// The main template of conventional-changelog-conventionalcommits v9 – only without the "⚠" in front of
-// "BREAKING CHANGES". The header, commit and footer partials stay the preset's own.
+// The templates of conventional-changelog-conventionalcommits v9 with two changes: the heading reads
+// "Changelog for vX.Y.Z (YYYY-MM-DD)" and there is no "⚠" in front of "BREAKING CHANGES". The commit and footer
+// partials stay the preset's own.
+const headerPartial = `## Changelog for {{#if @root.linkCompare~}}
+  [v{{version}}]({{@root.host}}/{{@root.owner}}/{{@root.repository}}/compare/{{previousTag}}...{{currentTag}})
+{{~else~}}
+  v{{version}}
+{{~/if}}
+{{~#if title}} "{{title}}"
+{{~/if}}
+{{~#if date}} ({{date}})
+{{/if}}
+`;
+
 const mainTemplate = `{{> header}}
 {{#if noteGroups}}
 {{#each noteGroups}}
@@ -70,6 +82,7 @@ export default {
         ["@semantic-release/release-notes-generator", {
             preset: "conventionalcommits",
             writerOpts: {
+                headerPartial,
                 mainTemplate,
             },
             presetConfig: {
