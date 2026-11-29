@@ -1,0 +1,145 @@
+name: Release
+
+# Releases main to npm with semantic-release (release.config.mjs): the version comes from the commits since the last
+# tag (fix and docs(api|authentication|eventsub) → patch, feat and breaking changes → minor). The major version only
+# changes on purpose – "[major]" in the merge commit or the "major" input of a manual run. It creates the tag vX.Y.Z,
+# the GitHub release with generated notes, publishes to npm (latest, with provenance) and commits the new version in
+# package.json to main ("chore(release): vX.Y.Z [skip ci]"). No CHANGELOG.md. Nothing to release → no release.
+# A new release is announced in Discord with its notes (secret DISCORD_WEBHOOK_URL; skipped when it isn't set).
+#
+# semantic-release runs as the GitHub App twive-app (variable TWIVE_APP_ID, secret TWIVE_APP_PRIVATE_KEY): the
+# ruleset of main requires pull requests and status checks, and only an app can bypass it for the release commit –
+# the GITHUB_TOKEN can't be added to a bypass list.
+#
+# Runs after every push to main (a merged pull request – yours, a contributor's or a Twitch changelog one), every
+# Monday as a safety net, and by hand. Pushes without releasable commits end without a release.
+on:
+  # A push and not pull_request: closed, because semantic-release never publishes from a pull_request run. Pushes
+  # with the GITHUB_TOKEN (automatic merges, the release commit) start no workflow – twitch-changelog.yml starts this
+  # one directly after its automatic merge.
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "43 6 * * 1" # Mondays
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only show the next version and the release notes"
+        type: boolean
+        default: false
+      major:
+        description: "Major release (X + 1).0.0 – only for a complete rework of the package"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release to npm
+
+    runs-on: ubuntu-latest
+
+    if: github.repository_owner == 'twive-app' && github.ref == 'refs/heads/main'
+
+    timeout-minutes: 15
+
+    permissions:
+      contents: read         # the release commit, tag and GitHub release use the twive-app token
+      id-token: write        # npm trusted publishing (OIDC) – no npm token, provenance included
+
+    steps:
+      # The token of twive-app pushes the release commit and the tag and creates the GitHub release.
+      - name: Create the twive-app token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.TWIVE_APP_ID }}
+          private-key: ${{ secrets.TWIVE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+
+      # The checkout keeps the twive-app token for git, so the push of the release commit bypasses the ruleset.
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Update npm
+        run: npm install --global npm@11
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: ESLint check
+        run: npm run lint:check
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Build package
+        run: npm run build
+
+      # To find the tag semantic-release creates (if any) for the Discord announcement.
+      - name: Remember the existing tags
+        run: git tag --list 'v*' | sort > "$RUNNER_TEMP/tags-before"
+
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          # No NPM_TOKEN: npm trusts this workflow (trusted publishing, see .github/RELEASING.md).
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+          # A major release only when asked for: the "major" input or "[major]" in the pushed (merge) commit.
+          RELEASE_MAJOR: ${{ inputs.major || (github.event_name == 'push' && contains(github.event.head_commit.message, '[major]')) }}
+        run: npx semantic-release $DRY_RUN
+
+      # A release created with the GITHUB_TOKEN starts no other workflow (on: release), so the announcement is a step
+      # here. A failed post only warns – the release itself is done.
+      - name: Announce the release on Discord
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          # The role pinged above the announcement (secret, optional) – not set: no ping.
+          DISCORD_PING_ROLE_ID: ${{ secrets.DISCORD_PING_ROLE_ID }}
+        run: |
+          git tag --list 'v*' | sort > "$RUNNER_TEMP/tags-after"
+          tag=$(comm -13 "$RUNNER_TEMP/tags-before" "$RUNNER_TEMP/tags-after" | tail -n 1)
+
+          if [ -z "$tag" ]; then
+            echo "No new release – nothing to announce."
+            exit 0
+          fi
+
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "::notice::DISCORD_WEBHOOK_URL is not set – $tag is not announced on Discord."
+            exit 0
+          fi
+
+          gh release view "$tag" --json tagName,body,url,publishedAt > "$RUNNER_TEMP/release.json"
+          node scripts/discord-release.mjs "$RUNNER_TEMP/release.json" > "$RUNNER_TEMP/discord.json"
+
+          # Components V2: a webhook that no Discord app owns only sends components with with_components=true.
+          url="$DISCORD_WEBHOOK_URL"
+          case "$url" in
+            *\?*) url="$url&with_components=true" ;;
+            *) url="$url?with_components=true" ;;
+          esac
+
+          if ! curl -fsS -H "Content-Type: application/json" --data-binary "@$RUNNER_TEMP/discord.json" "$url"; then
+            echo "::warning::Could not announce $tag on Discord – the release itself succeeded."
+          fi

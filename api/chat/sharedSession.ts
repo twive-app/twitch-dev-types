@@ -1,7 +1,9 @@
-import type {APIResponse} from "../common";
+import type {RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-shared-chat-session
+ * A participant in the shared chat session.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-shared-chat-session
  */
 export interface APISharedChatSessionParticipant {
     /**
@@ -11,7 +13,9 @@ export interface APISharedChatSessionParticipant {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-shared-chat-session
+ * Information about an active shared chat session.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-shared-chat-session
  */
 export interface APISharedChatSession {
     /**
@@ -37,9 +41,13 @@ export interface APISharedChatSession {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-shared-chat-session
+ * The query parameters for the *Get Shared Chat Session* endpoint.
+ *
+ * @remarks Retrieves the active shared chat session for a channel.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-shared-chat-session
  */
-export interface RESTGetSharedChatSessionRequestParams {
+export interface RESTGetSharedChatSessionQueryParams {
     /**
      * The User ID of the channel broadcaster.
      */
@@ -47,6 +55,8 @@ export interface RESTGetSharedChatSessionRequestParams {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-shared-chat-session
+ * The response body of the *Get Shared Chat Session* endpoint.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-shared-chat-session
  */
-export interface RESTGetSharedChatSessionResponse extends APIResponse<APISharedChatSession> {}
+export interface RESTGetSharedChatSessionResponseBody extends RESTResponseBody<APISharedChatSession> {}

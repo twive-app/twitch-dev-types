@@ -1,10 +1,12 @@
-import type {EventBroadcasterInfo, EventUserInfo} from "../common";
+import type {EventBroadcaster, EventUser} from "../common";
 import type {CharityAmountData} from "./common";
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#charity-donation-event
+ * Sends a notification when a user donates to the broadcaster's charity campaign.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/charity#channel-charity-campaign-donate
  */
-export interface CharityDonationEvent extends EventBroadcasterInfo, EventUserInfo {
+export interface CharityDonationEvent extends EventBroadcaster, EventUser {
     /**
      * An ID that identifies the donation.
      *
@@ -16,7 +18,7 @@ export interface CharityDonationEvent extends EventBroadcasterInfo, EventUserInf
      */
     campaign_id: string;
     /**
-     * The charity’s name.
+     * The charity's name.
      */
     charity_name: string;
     /**
@@ -24,13 +26,16 @@ export interface CharityDonationEvent extends EventBroadcasterInfo, EventUserInf
      */
     charity_description: string;
     /**
-     * A URL to an image of the charity’s logo.
+     * A URL to an image of the charity's logo.
      *
-     * @remarks The image’s type is PNG and its size is 100px X 100px.
+     * @remarks The image is typically a PNG that's 100px X 100px.
+     * If larger, it is recommended to squash the image and present as a square size.
      */
     charity_logo: string;
     /**
-     * A URL to the charity’s website.
+     * A URL to the charity's website.
+     *
+     * @remarks Is an empty string if the charity doesn't have a website.
      */
     charity_website: string;
     /**

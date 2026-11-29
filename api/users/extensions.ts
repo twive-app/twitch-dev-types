@@ -1,17 +1,33 @@
-import type {APIResponse} from "../common";
+import type {RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-user-extensions
+ * The extension types that you can activate for this extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-user-extensions
  */
 export enum APIUserExtensionType {
+    /**
+     * A panel extension.
+     */
     Panel = "panel",
+    /**
+     * A video component extension.
+     */
     Component = "component",
+    /**
+     * A video overlay extension.
+     */
     Overlay = "overlay",
+    /**
+     * A mobile extension.
+     */
     Mobile = "mobile",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-user-extensions
+ * An item in the list of extensions that the user has installed.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-user-extensions
  */
 export interface APIUserExtension {
     /**
@@ -39,32 +55,36 @@ export interface APIUserExtension {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-user-extensions
+ * The list of extensions that the user has installed.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-user-extensions
  */
-export interface RESTGetUserExtensionsResponse extends APIResponse<APIUserExtension> {}
+export interface RESTGetUserExtensionsResponseBody extends RESTResponseBody<APIUserExtension> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-user-active-extensions
+ * An extension that the broadcaster has installed in a slot.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-user-active-extensions
  */
 export interface APIUserActiveExtension {
     /**
      * A Boolean value that determines the extension’s activation state.
      *
-     * @remarks If **false**, the user has not configured this panel extension.
+     * @remarks If **false**, the user has not configured this extension, and the object contains only this field.
      */
     active: boolean;
     /**
      * An ID that identifies the extension.
      */
-    id: string;
+    id?: string;
     /**
-     * The extension’s version.
+     * The extension's version.
      */
-    version: string;
+    version?: string;
     /**
-     * The extension’s name.
+     * The extension's name.
      */
-    name: string;
+    name?: string;
     /**
      * The x-coordinate where the extension is placed.
      *
@@ -80,13 +100,15 @@ export interface APIUserActiveExtension {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-user-active-extensions
+ * The active extensions that the broadcaster has installed.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-user-active-extensions
  */
 export type APIUserActiveExtensionsList = {
     /**
      * The key is the extension type.
      */
-    [key in APIUserExtensionType]: {
+    [key in Exclude<APIUserExtensionType, APIUserExtensionType.Mobile>]: {
         /**
          * The key is a sequential number beginning with 1.
          */
@@ -95,26 +117,40 @@ export type APIUserActiveExtensionsList = {
 };
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-user-active-extensions
+ * The query parameters for the *Get User Active Extensions* endpoint.
+ *
+ * @remarks Gets the active extensions that the broadcaster has installed for each configuration.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-user-active-extensions
  */
-export interface RESTGetUserActiveExtensionsRequestParams {
+export interface RESTGetUserActiveExtensionsQueryParams {
     /**
      * The ID of the broadcaster whose active extensions you want to get.
      *
      * @remarks This parameter is required if you specify an app access token and is optional if you specify a user
-     * access token. If you specify a user access token and don’t specify this parameter, the API uses the user ID from
-     * the access token.
+     * access token.
+     * If you specify a user access token and don't specify this parameter, the API uses the user ID from the access
+     * token.
      */
     user_id?: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-user-active-extensions
+ * The active extensions that the broadcaster has installed.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#get-user-active-extensions
  */
-export interface RESTGetUserActiveExtensionsResponse extends APIResponse<APIUserActiveExtensionsList> {}
+export interface RESTGetUserActiveExtensionsResponseBody {
+    /**
+     * The active extensions that the broadcaster has installed.
+     */
+    data: APIUserActiveExtensionsList;
+}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-user-extensions
+ * The extensions to update.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#update-user-extensions
  */
 export type RESTPutUserExtensionsRequestBodyData = {
     /**
@@ -129,16 +165,36 @@ export type RESTPutUserExtensionsRequestBodyData = {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-user-extensions
+ * The request body for the *Update User Extensions* endpoint.
+ *
+ * @remarks Updates an installed extension's information.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#update-user-extensions
  */
 export interface RESTPutUserExtensionsRequestBody {
     /**
-     * The dictionary of extensions to update.
+     * The extensions to update.
+     *
+     * @remarks The *data* field is a dictionary of extension types.
+     * The dictionary's possible keys are: panel, overlay, or component.
+     * The key's value is a dictionary of extensions.
+     * For the extension's dictionary, the key is a sequential number beginning with 1.
+     * For panel and overlay extensions, the key's value is an object that contains the following fields: `active`
+     * (true/false), `id` (the extension's ID), and `version` (the extension's version).
+     * For component extensions, the key's value includes the above fields plus the `x` and `y` fields, which identify
+     * the coordinate where the extension is placed.
      */
     data: RESTPutUserExtensionsRequestBodyData;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-user-extensions
+ * The extensions that the broadcaster updated.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/users#update-user-extensions
  */
-export interface RESTPutUserExtensionsResponse extends APIResponse<APIUserActiveExtensionsList> {}
+export interface RESTPutUserExtensionsResponseBody {
+    /**
+     * The extensions that the broadcaster updated.
+     */
+    data: APIUserActiveExtensionsList;
+}

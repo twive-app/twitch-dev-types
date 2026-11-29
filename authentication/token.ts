@@ -1,204 +1,135 @@
-import type {AccessTokenScopes} from "./scopes";
+import type {
+    OAuth2GrantType,
+    RESTBaseTokenRequestBody,
+    RESTBaseTokenResponseBody,
+    RESTBaseUserTokenResponseBody,
+} from "./common";
 
 /**
- * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth
- */
-export enum OAuth2GrantType {
-    ClientCredentials = "client_credentials",
-    AuthorizationCode = "authorization_code",
-    DeviceCode = "urn:ietf:params:oauth:grant-type:device_code",
-    RefreshToken = "refresh_token",
-}
-
-/**
- * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth
- */
-export interface RESTBaseTokenRequestBody {
-    /**
-     * Your app’s registered client ID.
-     */
-    client_id: string;
-    /**
-     * The type of grant you are requesting based on the OAuth 2.0 flow you are using.
-     */
-    grant_type: OAuth2GrantType;
-}
-
-/**
- * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth
- */
-export interface RESTBaseTokenResponse {
-    /**
-     * The authenticated token, to be used for various API endpoints and EventSub subscriptions.
-     */
-    access_token: string;
-    /**
-     * Time until the code is no longer valid.
-     */
-    expires_in: number;
-    /**
-     * Will generally be "bearer".
-     */
-    token_type: string;
-}
-
-/**
- * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#client-credentials-grant-flow
+ * The request body for getting an app access token with the Client Credentials Grant Flow.
+ *
+ * @remarks This flow is meant only for server-to-server API requests that use an app access token.
+ *
+ * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth#client-credentials-grant-flow
  */
 export interface RESTPostClientCredentialsGrantFlowTokenRequestBody extends RESTBaseTokenRequestBody {
+    /**
+     * Your app's registered client secret.
+     */
     client_secret: string;
+    /**
+     * Must be set to `client_credentials`.
+     */
+    grant_type: OAuth2GrantType.ClientCredentials;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#client-credentials-grant-flow
+ * The app access token that the Client Credentials Grant Flow returns.
+ *
+ * @remarks App access tokens can't be refreshed.
+ *
+ * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth#client-credentials-grant-flow
  */
-export interface RESTPostClientCredentialsGrantFlowTokenResponse extends RESTBaseTokenResponse {}
+export interface RESTPostClientCredentialsGrantFlowTokenResponseBody extends RESTBaseTokenResponseBody {}
 
 /**
- * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#authorization-code-grant-flow
+ * The request body for exchanging an authorization code for a user access token with the Authorization Code Grant Flow.
+ *
+ * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth#use-the-authorization-code-to-get-a-token
  */
 export interface RESTPostAuthorizationCodeGrantFlowTokenRequestBody extends RESTBaseTokenRequestBody {
     /**
-     * Your app’s registered client secret.
+     * Your app's registered client secret.
      */
     client_secret: string;
     /**
-     * The code that the `/authorize` response returned in the code query parameter.
+     * The code that the `/authorize` response returned in the *code* query parameter.
      */
     code: string;
     /**
-     * Your app’s registered redirect URI.
+     * Must be set to `authorization_code`.
+     */
+    grant_type: OAuth2GrantType.AuthorizationCode;
+    /**
+     * Your app's registered redirect URI.
      */
     redirect_uri: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#authorization-code-grant-flow
+ * The user access token and refresh token that the Authorization Code Grant Flow returns.
+ *
+ * @remarks When the access token expires, use the refresh token to get a new access token.
+ *
+ * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth#use-the-authorization-code-to-get-a-token
  */
-export interface RESTPostAuthorizationCodeGrantFlowTokenResponse extends RESTBaseTokenResponse {
-    /**
-     * A token used to refresh the access token.
-     */
-    refresh_token: string;
-    /**
-     * An array of the scopes requested.
-     */
-    scope?: AccessTokenScopes[];
-}
+export interface RESTPostAuthorizationCodeGrantFlowTokenResponseBody extends RESTBaseUserTokenResponseBody {}
 
 /**
- * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#device-code-grant-flow
+ * The request body for exchanging an authorization code for a user access token with the PKCE-enhanced Authorization
+ * Code Grant Flow.
+ *
+ * @remarks The authorization code expires after 10 minutes.
+ *
+ * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth#use-the-authorization-code-to-get-a-token-pkce
  */
-export interface RESTLocationDeviceCodeGrantFlowTokenFormData extends RESTBaseTokenRequestBody {
+export interface RESTPostPKCEAuthorizationCodeGrantFlowTokenRequestBody extends RESTBaseTokenRequestBody {
     /**
-     * URL used to request a token from Twitch. Will always be the same.
-     */
-    location: string;
-    /**
-     * A space-delimited list of scopes.
+     * Your app's registered client secret.
      *
-     * @remarks The APIs that you’re calling identify the scopes you must list. You must URL encode the list.
+     * @remarks Only for apps with the Confidential client type.
+     * **Do not include this** if your app's client type is Public.
      */
-    scopes: string;
+    client_secret?: string;
     /**
-     * The code that will authenticate the user.
+     * The code that the `/authorize` response returned in the *code* query parameter.
      */
-    device_code: string;
-}
-
-/**
- * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#device-code-grant-flow
- */
-export interface RESTLocationDeviceCodeGrantFlowTokenResponse extends RESTBaseTokenResponse {
+    code: string;
     /**
-     * A token used to refresh the access token.
-     */
-    refresh_token: string;
-    /**
-     * An array of the scopes requested.
-     */
-    scope: AccessTokenScopes[];
-}
-
-/**
- * @see https://dev.twitch.tv/docs/authentication/refresh-tokens/
- */
-export interface RESTPostRefreshTokenRequestBody extends RESTBaseTokenRequestBody {
-    /**
-     * Your app’s client secret.
-     */
-    client_secret: string;
-    /**
-     * The refresh token issued to the client.
+     * The code verifier that you created the code challenge from.
      *
-     * You must URL encode the refresh token before posting the request.
-     * If you don’t, and the token contains restricted characters, the request may fail with "Invalid refresh token".
+     * @remarks A cryptographically random string, 43 to 128 characters long, that uses only the characters A-Z, a-z,
+     * 0-9, - (dash), . (period), _ (underscore), or ~ (tilde).
      */
-    refresh_token: string;
+    code_verifier: string;
+    /**
+     * Must be set to `authorization_code`.
+     */
+    grant_type: OAuth2GrantType.AuthorizationCode;
+    /**
+     * Your app's registered redirect URI.
+     */
+    redirect_uri: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/authentication/refresh-tokens/
+ * The user access token and refresh token that the PKCE-enhanced Authorization Code Grant Flow returns.
+ *
+ * @remarks When the access token expires, use the refresh token to get a new access token.
+ *
+ * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oauth#use-the-authorization-code-to-get-a-token-pkce
  */
-export interface RESTPostRefreshTokenResponse {
-    /**
-     * The authenticated token, to be used for various API endpoints and EventSub subscriptions.
-     */
-    access_token: string;
-    /**
-     * A token used to refresh the access token.
-     */
-    refresh_token: string;
-    /**
-     * An array of the scopes requested.
-     */
-    scope: AccessTokenScopes[];
-    /**
-     * Will generally be "bearer".
-     */
-    token_type: string;
-}
+export interface RESTPostPKCEAuthorizationCodeGrantFlowTokenResponseBody extends RESTBaseUserTokenResponseBody {}
 
 /**
- * @see https://dev.twitch.tv/docs/authentication/revoke-tokens/
+ * The request body for exchanging an authorization code for a user access token and an ID token with the OIDC
+ * Authorization Code Grant Flow.
+ *
+ * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oidc#use-the-authorization-code-to-get-a-token
  */
-export interface RESTPostRevokeTokenRequestParams {
-    /**
-     * Your app’s client ID.
-     */
-    client_id: string;
-    /**
-     * The access token to revoke.
-     */
-    token: string;
-}
+export interface RESTPostOIDCAuthorizationCodeGrantFlowTokenRequestBody
+    extends RESTPostAuthorizationCodeGrantFlowTokenRequestBody {}
 
 /**
- * @see https://dev.twitch.tv/docs/authentication/validate-tokens/
+ * The user access token, refresh token and ID token that the OIDC Authorization Code Grant Flow returns.
+ *
+ * @see https://dev.twitch.tv/docs/authentication/getting-tokens-oidc#use-the-authorization-code-to-get-a-token
  */
-export interface RESTGetValidateTokenResponse {
+export interface RESTPostOIDCAuthorizationCodeGrantFlowTokenResponseBody extends RESTBaseUserTokenResponseBody {
     /**
-     * Your app’s client ID.
-     */
-    client_id: string;
-    /**
-     * The authorized user login name.
+     * The ID token, a JSON Web Token (JWT) that contains the claims of the user.
      *
-     * @remarks This field is only present when the token is a user access token.
+     * @remarks See {@link OAuth2IdTokenPayload} for the claims in its payload.
      */
-    login?: string;
-    /**
-     * An array of the scopes requested.
-     *
-     * @remarks It is **null** when the token is an app access token.
-     */
-    scopes: AccessTokenScopes[]|null;
-    /**
-     * The ID of the authorized user.
-     */
-    user_id?: string;
-    /**
-     * Time until the code is no longer valid.
-     */
-    expires_in: number;
+    id_token: string;
 }

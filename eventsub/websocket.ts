@@ -1,27 +1,54 @@
-import type {EventSubSubscription} from "./subscription";
 import type {EventSubEventPayload, EventSubTransportMethod} from "./common";
+import type {EventSubSubscription, EventSubSubscriptionType, EventSubSubscriptionVersion} from "./subscription";
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/websocket-reference/
+ * The types of messages that the EventSub WebSocket server sends.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference
  */
 export enum EventSubWebSocketMessageType {
+    /**
+     * The first message after your client connects to the server.
+     */
     SessionWelcome = "session_welcome",
+    /**
+     * Indicates that the WebSocket connection is healthy.
+     */
     SessionKeepAlive = "session_keepalive",
+    /**
+     * Sent when an event that you subscribe to occurs.
+     */
     Notification = "notification",
+    /**
+     * Sent if the server must drop the connection.
+     */
     SessionReconnect = "session_reconnect",
+    /**
+     * Sent if the user no longer exists or revoked the authorization that the subscription relied on.
+     */
     Revocation = "revocation",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/websocket-reference/
+ * The statuses of a WebSocket connection.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference#welcome-message
  */
 export enum EventSubWebSocketSessionStatus {
+    /**
+     * The connection is established (welcome message).
+     */
     Connected = "connected",
+    /**
+     * The server must drop the connection; reconnect using the *reconnect_url* (reconnect message).
+     */
     Reconnecting = "reconnecting",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/websocket-reference/
+ * Information about a WebSocket connection.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference#welcome-message
  */
 export interface EventSubWebSocketSession {
     /**
@@ -35,7 +62,7 @@ export interface EventSubWebSocketSession {
     /**
      * The maximum number of seconds that you should expect silence before receiving a keepalive message.
      */
-    keepalive_timeout_seconds: number;
+    keepalive_timeout_seconds: number|null;
     /**
      * The URL to reconnect to. Use this URL as is; do not modify it.
      * The connection automatically includes the subscriptions from the old connection.
@@ -48,7 +75,9 @@ export interface EventSubWebSocketSession {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/websocket-reference/
+ * An object that identifies a WebSocket message.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference#notification-message
  */
 export interface EventSubWebSocketMessageMetadata {
     /**
@@ -67,16 +96,31 @@ export interface EventSubWebSocketMessageMetadata {
      * The UTC date and time that the message was sent.
      */
     message_timestamp: string;
+    /**
+     * The type of event sent in the message.
+     *
+     * @remarks Only included in **notification** and **revocation** messages.
+     */
+    subscription_type?: EventSubSubscriptionType;
+    /**
+     * The version number of the subscription type's definition.
+     *
+     * @remarks This is the same value specified in the subscription request.
+     * Only included in **notification** and **revocation** messages.
+     */
+    subscription_version?: EventSubSubscriptionVersion;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/websocket-reference/#notification-message
+ * The transport of a subscription that sends notifications over a WebSocket.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference#notification-message
  */
-export interface EventSubWebsocketSubscriptionTransport {
+export interface EventSubWebSocketSubscriptionTransport {
     /**
      * The transport method.
      */
-    method: EventSubTransportMethod.Websocket;
+    method: EventSubTransportMethod.WebSocket;
     /**
      * An ID that uniquely identifies the WebSocket connection.
      */
@@ -84,13 +128,29 @@ export interface EventSubWebsocketSubscriptionTransport {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/websocket-reference/#notification-message
+ * The subscription in a notification or revocation message of a WebSocket.
+ *
+ * @remarks Like {@link EventSubSubscription}, with the WebSocket transport of the subscription.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference#notification-message
  */
-export interface EventSubWebsocketNotificationMessagePayload {
+export interface EventSubWebSocketMessageSubscription extends Omit<EventSubSubscription, "transport"> {
+    /**
+     * The transport details used to send the notifications.
+     */
+    transport: EventSubWebSocketSubscriptionTransport;
+}
+
+/**
+ * The payload of a notification message.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference#notification-message
+ */
+export interface EventSubWebSocketNotificationMessagePayload {
     /**
      * An object that contains information about your subscription.
      */
-    subscription: Omit<EventSubSubscription, "transport"> & EventSubWebsocketSubscriptionTransport;
+    subscription: EventSubWebSocketMessageSubscription;
     /**
      * The event’s data.
      */
@@ -98,9 +158,11 @@ export interface EventSubWebsocketNotificationMessagePayload {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/websocket-reference/#welcome-message
+ * The payload of a welcome message.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference#welcome-message
  */
-export interface EventSubWebsocketWelcomeMessagePayload {
+export interface EventSubWebSocketWelcomeMessagePayload {
     /**
      * An object that contains information about the connection.
      */
@@ -108,9 +170,11 @@ export interface EventSubWebsocketWelcomeMessagePayload {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/websocket-reference/#reconnect-message
+ * The payload of a reconnect message.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference#reconnect-message
  */
-export interface EventSubWebsocketReconnectMessagePayload {
+export interface EventSubWebSocketReconnectMessagePayload {
     /**
      * An object that contains information about the connection.
      */
@@ -118,25 +182,39 @@ export interface EventSubWebsocketReconnectMessagePayload {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/websocket-reference/#revocation-message
+ * The payload of a revocation message.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference#revocation-message
  */
-export interface EventSubWebsocketRevocationMessagePayload {
+export interface EventSubWebSocketRevocationMessagePayload {
     /**
      * An object that contains information about your subscription.
      */
-    subscription: Omit<EventSubSubscription, "transport"> & EventSubWebsocketSubscriptionTransport;
+    subscription: EventSubWebSocketMessageSubscription;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/websocket-reference/
+ * The payload of a keepalive message, which is an empty object.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference#keepalive-message
  */
-export type EventSubWebSocketMessagePayload = EventSubWebsocketNotificationMessagePayload
-    | EventSubWebsocketWelcomeMessagePayload
-    | EventSubWebsocketReconnectMessagePayload
-    | EventSubWebsocketRevocationMessagePayload;
+export type EventSubWebSocketKeepaliveMessagePayload = Record<string, never>;
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/websocket-reference/
+ * The payload of a message that the EventSub WebSocket server sends.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference
+ */
+export type EventSubWebSocketMessagePayload = EventSubWebSocketNotificationMessagePayload
+    | EventSubWebSocketWelcomeMessagePayload
+    | EventSubWebSocketKeepaliveMessagePayload
+    | EventSubWebSocketReconnectMessagePayload
+    | EventSubWebSocketRevocationMessagePayload;
+
+/**
+ * A message that the EventSub WebSocket server sends your client.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/websocket-reference
  */
 export interface EventSubWebSocketMessage {
     /**
@@ -150,13 +228,15 @@ export interface EventSubWebSocketMessage {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#transport
+ * The WebSocket transport of a subscription.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/eventsub#create-eventsub-subscription
  */
-export interface EventSubWebsocketTransport {
+export interface EventSubWebSocketTransport {
     /**
      * The transport method.
      */
-    method: EventSubTransportMethod.Websocket;
+    method: EventSubTransportMethod.WebSocket;
     /**
      * An ID that identifies the WebSocket to send notifications to.
      *

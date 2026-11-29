@@ -1,7 +1,9 @@
-import type {APIResponse} from "../common";
+import type {RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-shield-mode-status
+ * Object with the broadcaster's updated Shield Mode status.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-shield-mode-status
  */
 export interface APIShieldModeStatus {
     /**
@@ -37,55 +39,73 @@ export interface APIShieldModeStatus {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-shield-mode-status
+ * The query parameters for the *Update Shield Mode Status* endpoint.
+ *
+ * @remarks Activates or deactivates the broadcaster's Shield Mode.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#update-shield-mode-status
  */
-export interface RESTPutShieldModeStatusRequestParams {
+export interface RESTPutShieldModeStatusQueryParams {
     /**
      * The ID of the broadcaster whose Shield Mode you want to activate or deactivate.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that is one of the broadcaster’s moderators.
+     * The ID of the broadcaster or a user that is one of the broadcaster's moderators.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the access token.
      */
     moderator_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-shield-mode-status
+ * The request body for the *Update Shield Mode Status* endpoint.
+ *
+ * @remarks Activates or deactivates the broadcaster's Shield Mode.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#update-shield-mode-status
  */
 export interface RESTPutShieldModeStatusRequestBody {
     /**
      * A Boolean value that determines whether to activate Shield Mode.
      *
-     * @remakrs Set to **true** to activate Shield Mode; otherwise, **false** to deactivate Shield Mode.
+     * @remarks Set to **true** to activate Shield Mode; otherwise, **false** to deactivate Shield Mode.
+     *
+     * @remarks Set to **true** to activate Shield Mode; otherwise, **false** to deactivate Shield Mode.
      */
     is_active: boolean;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-shield-mode-status
+ * A list that contains a single object with the broadcaster's updated Shield Mode status.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#update-shield-mode-status
  */
-export interface RESTPutShieldModeStatusResponse extends APIResponse<APIShieldModeStatus> {}
+export interface RESTPutShieldModeStatusResponseBody extends RESTResponseBody<APIShieldModeStatus> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-shield-mode-status
+ * The query parameters for the *Get Shield Mode Status* endpoint.
+ *
+ * @remarks Gets the broadcaster's Shield Mode activation status.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-shield-mode-status
  */
-export interface RESTGetShieldModeStatusRequestParams {
+export interface RESTGetShieldModeStatusQueryParams {
     /**
      * The ID of the broadcaster whose Shield Mode activation status you want to get.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that is one of the broadcaster’s moderators.
+     * The ID of the broadcaster or a user that is one of the broadcaster's moderators.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the access token.
      */
     moderator_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-shield-mode-status
+ * A list that contains a single object with the broadcaster's Shield Mode status.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-shield-mode-status
  */
-export interface RESTGetShieldModeStatusResponse extends APIResponse<APIShieldModeStatus> {}
+export interface RESTGetShieldModeStatusResponseBody extends RESTResponseBody<APIShieldModeStatus> {}

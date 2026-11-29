@@ -1,15 +1,28 @@
-import type {APIPaginatedResponse, APIResponse, RESTPaginationRequestParams} from "./common";
 import type {
-    EventSubSubscriptionCondition, EventSubSubscriptionStatus, EventSubSubscriptionType, EventSubSubscriptionVersion,
-    EventSubSubscriptionTransport, EventSubSubscription,
+    EventSubConduitTransport,
+    EventSubSubscription,
+    EventSubSubscriptionCondition,
+    EventSubSubscriptionStatus,
+    EventSubSubscriptionType,
+    EventSubSubscriptionVersion,
+    EventSubWebhookTransport,
+    EventSubWebSocketSubscriptionTransport,
 } from "../eventsub";
+import type {RESTPaginatedResponseBody, RESTResponseBody, RESTPaginationQueryParams} from "./common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#create-eventsub-subscription
+ * The request body for the *Create EventSub Subscription* endpoint.
+ *
+ * @remarks Creates an EventSub subscription.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/eventsub#create-eventsub-subscription
  */
 export interface RESTPostEventSubSubscriptionRequestBody {
     /**
      * The type of subscription to create.
+     *
+     * @remarks For a list of subscriptions that you can create, see {@link
+     * https://dev.twitch.tv/docs/eventsub/reference Subscription Types}.
      */
     type: EventSubSubscriptionType;
     /**
@@ -18,20 +31,29 @@ export interface RESTPostEventSubSubscriptionRequestBody {
     version: EventSubSubscriptionVersion;
     /**
      * A JSON object that contains the parameter values that are specific to the specified subscription type.
-     * 
-     * @remarks For the object’s required and optional fields, see the subscription type’s documentation.
+     *
+     * @remarks For the object's required and optional fields, see the subscription type's documentation.
      */
     condition: EventSubSubscriptionCondition;
     /**
      * The transport details that you want Twitch to use when sending you notifications.
      */
-    transport: EventSubSubscriptionTransport;
+    transport: EventSubConduitTransport|EventSubWebhookTransport|EventSubWebSocketSubscriptionTransport;
+    /**
+     * Whether notifications are batched, so that a single notification can contain multiple events.
+     *
+     * @remarks Must be **true** for {@link https://dev.twitch.tv/docs/eventsub/reference/drop#drop-entitlement-grant
+     * drop.entitlement.grant} subscriptions, and **false** or omitted for all other subscription types.
+     */
+    is_batching_enabled?: boolean;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#create-eventsub-subscription
+ * A list that contains the single subscription that you created.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/eventsub#create-eventsub-subscription
  */
-export interface RESTPostEventSubSubscriptionResponse extends APIResponse<EventSubSubscription> {
+export interface RESTPostEventSubSubscriptionResponseBody extends RESTResponseBody<EventSubSubscription> {
     /**
      * The total number of subscriptions you’ve created.
      */
@@ -48,9 +70,13 @@ export interface RESTPostEventSubSubscriptionResponse extends APIResponse<EventS
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#delete-eventsub-subscription
+ * The query parameters for the *Delete EventSub Subscription* endpoint.
+ *
+ * @remarks Deletes an EventSub subscription.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/eventsub#delete-eventsub-subscription
  */
-export interface RESTDeleteEventSubSubscriptionRequestParams {
+export interface RESTDeleteEventSubSubscriptionQueryParams {
     /**
      * The ID of the subscription to delete.
      */
@@ -58,23 +84,30 @@ export interface RESTDeleteEventSubSubscriptionRequestParams {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-eventsub-subscriptions
+ * The query parameters for the *Get EventSub Subscriptions* endpoint.
+ *
+ * @remarks Gets a list of EventSub subscriptions that the client in the access token created.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/eventsub#get-eventsub-subscriptions
  */
-export interface RESTGetEventSubSubscriptionsRequestParams extends RESTPaginationRequestParams {
+export interface RESTGetEventSubSubscriptionsQueryParams extends RESTPaginationQueryParams {
     /**
-     * Filter subscriptions by its status
+     * Filter subscriptions by its status.
      */
     status?: EventSubSubscriptionStatus;
     /**
-     * Filter subscriptions by subscription type
+     * Filter subscriptions by subscription type.
+     *
+     * @remarks For a list of subscription types, see {@link https://dev.twitch.tv/docs/eventsub/reference Subscription
+     * Types}.
      */
     type?: EventSubSubscriptionType;
     /**
      * Filter subscriptions by user ID.
      *
-     * @remarks The response contains subscriptions where this ID matches a user ID that you specified in the Condition
-     * object when you {@link https://dev.twitch.tv/docs/api/reference/#create-eventsub-subscription created the
-     * subscription}.
+     * @remarks The response contains subscriptions where this ID matches a user ID that you specified in the
+     * **Condition** object when you {@link
+     * https://dev.twitch.tv/docs/api/reference/eventsub#create-eventsub-subscription created the subscription}.
      */
     user_id?: string;
     /**
@@ -83,15 +116,23 @@ export interface RESTGetEventSubSubscriptionsRequestParams extends RESTPaginatio
      */
     subscription_id?: string;
     /**
-     * Filter subscriptions by conduit ID.
+     * Filter subscriptions by {@link https://dev.twitch.tv/docs/eventsub/handling-conduit-events conduit}
+     *
+     * @remarks ID.
      */
     conduit_id?: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-eventsub-subscriptions
+ * The list of subscriptions.
+ *
+ * @remarks The list is ordered by the oldest subscription first.
+ * The list is empty if the client hasn't created subscriptions or there are no subscriptions that match the specified
+ * filter criteria.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/eventsub#get-eventsub-subscriptions
  */
-export interface RESTGetEventSubSubscriptionsResponse extends APIPaginatedResponse<EventSubSubscription> {
+export interface RESTGetEventSubSubscriptionsResponseBody extends RESTPaginatedResponseBody<EventSubSubscription> {
     /**
      * The total number of subscriptions you’ve created.
      */

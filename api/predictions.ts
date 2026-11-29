@@ -1,15 +1,25 @@
-import type {APIPaginatedResponse, APIResponse, RESTPaginationRequestParams} from "./common";
+import type {RESTPaginatedResponseBody, RESTResponseBody, RESTPaginationQueryParams} from "./common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-predictions
+ * The color that visually identifies this outcome in the UX.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#get-predictions
  */
 export enum APIPredictionOutcomeColor {
+    /**
+     * A blue outcome.
+     */
     Blue = "BLUE",
+    /**
+     * A pink outcome.
+     */
     Pink = "PINK"
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-predictions
+ * A viewer who was one of the top predictors of an outcome.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#get-predictions
  */
 export interface APIPredictionOutcomeTopPredictor {
     /**
@@ -35,7 +45,9 @@ export interface APIPredictionOutcomeTopPredictor {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-predictions
+ * A possible outcome of the prediction.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#get-predictions
  */
 export interface APIPredictionOutcome {
     /**
@@ -57,7 +69,7 @@ export interface APIPredictionOutcome {
     /**
      * A list of viewers who were the top predictors; otherwise, **null** if none.
      */
-    top_predictors: APIPredictionOutcomeTopPredictor|null,
+    top_predictors: APIPredictionOutcomeTopPredictor[]|null;
     /**
      * The color that visually identifies this outcome in the UX.
      *
@@ -68,7 +80,9 @@ export interface APIPredictionOutcome {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-predictions
+ * The prediction's status.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#get-predictions
  */
 export enum APIPredictionStatus {
     /**
@@ -91,7 +105,9 @@ export enum APIPredictionStatus {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-predictions
+ * The broadcaster's list of Channel Points Predictions.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#get-predictions
  */
 export interface APIPrediction {
     /**
@@ -151,32 +167,45 @@ export interface APIPrediction {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-predictions
+ * The query parameters for the *Get Predictions* endpoint.
+ *
+ * @remarks Gets a list of Channel Points Predictions that the broadcaster created.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#get-predictions
  */
-export interface RESTGetPredictionsRequestParams extends RESTPaginationRequestParams {
+export interface RESTGetPredictionsQueryParams extends RESTPaginationQueryParams {
     /**
      * The ID of the broadcaster whose predictions you want to get.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the user access token.
      */
     broadcaster_id: string;
     /**
      * The ID of the prediction to get.
      *
      * @remarks To specify more than one ID, include this parameter for each prediction you want to get.
-     * For example, `id=1234&id=5678`. You may specify a maximum of 25 IDs.
+     * For example, `id=1234&id=5678`.
+     * You may specify a maximum of 25 IDs.
      * The endpoint ignores duplicate IDs and those not owned by the broadcaster.
      */
     id?: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-predictions
+ * The broadcaster's list of Channel Points Predictions.
+ *
+ * @remarks The list is sorted in descending order by when the prediction began (the most recent prediction is first)
+ * unless you specify IDs in the request, in which case the predictions are in the same order as the IDs.
+ * The list is empty if the broadcaster hasn't created predictions.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#get-predictions
  */
-export interface RESTGetPredictionsResponse extends APIPaginatedResponse<APIPrediction> {}
+export interface RESTGetPredictionsResponseBody extends RESTPaginatedResponseBody<APIPrediction> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#create-prediction
+ * A possible outcome that the viewers may choose from.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#create-prediction
  */
 export interface RESTPostPredictionOutcomeRequestBodyParam {
     /**
@@ -188,19 +217,23 @@ export interface RESTPostPredictionOutcomeRequestBodyParam {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#create-prediction
+ * The request body for the *Create Prediction* endpoint.
+ *
+ * @remarks Creates a Channel Points Prediction.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#create-prediction
  */
 export interface RESTPostPredictionRequestBody {
     /**
-     * The ID of the broadcaster that’s running the prediction.
+     * The ID of the broadcaster that's running the prediction.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the user access token.
      */
     broadcaster_id: string;
     /**
-     * The question that the broadcaster is asking. For example, `Will I finish this entire pizza?`
+     * The question that the broadcaster is asking.
      *
-     * @remarks The title is limited to a maximum of 45 characters.
+     * @remarks For example, *Will I finish this entire pizza?* The title is limited to a maximum of 45 characters.
      */
     title: string;
     /**
@@ -212,18 +245,22 @@ export interface RESTPostPredictionRequestBody {
     /**
      * The length of time (in seconds) that the prediction will run for.
      *
-     * @remarks The minimum is 30 seconds and the maximum is 1800 seconds (30 minutes).
+     * @remarks The minimum is 1 second and the maximum is 1800 seconds (30 minutes).
      */
     prediction_window: number;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#create-prediction
+ * A list that contains the single prediction that you created.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#create-prediction
  */
-export interface RESTPostPredictionResponse extends APIResponse<APIPrediction> {}
+export interface RESTPostPredictionResponseBody extends RESTResponseBody<APIPrediction> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#end-prediction
+ * The status to set the prediction to.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#end-prediction
  */
 export enum RESTPatchPredictionStatusRequestBodyParam {
     /**
@@ -242,37 +279,38 @@ export enum RESTPatchPredictionStatusRequestBodyParam {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#end-prediction
+ * The request body for the *End Prediction* endpoint.
+ *
+ * @remarks Locks, resolves, or cancels a Channel Points Prediction.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#end-prediction
  */
 export interface RESTPatchPredictionRequestBody {
     /**
-     * The ID of the broadcaster that’s running the prediction.
+     * The ID of the broadcaster that's running the prediction.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the user access token.
      */
     broadcaster_id: string;
     /**
-     * The ID of the prediction to end.
+     * The ID of the prediction to update.
      */
     id: string;
     /**
-     * The status of the prediction.
-     *
-     * @remarks The broadcaster can update an active prediction to LOCKED, RESOLVED, or CANCELED;
-     * and update a locked prediction to RESOLVED or CANCELED.
-     * The broadcaster has up to 24 hours after the prediction window closes to resolve the prediction.
-     * If not, Twitch sets the status to CANCELED and returns the points.
+     * The status to set the prediction to.
      */
     status: RESTPatchPredictionStatusRequestBodyParam;
     /**
      * The ID of the winning outcome.
      *
-     * @remarks You must set this parameter if you set `status` to RESOLVED.
+     * @remarks You must set this parameter if you set *status* to RESOLVED.
      */
     winning_outcome_id?: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#end-prediction
+ * A list that contains the single prediction that you updated.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/predictions#end-prediction
  */
-export interface RESTPatchPredictionResponse extends APIResponse<APIPrediction> {}
+export interface RESTPatchPredictionResponseBody extends RESTResponseBody<APIPrediction> {}

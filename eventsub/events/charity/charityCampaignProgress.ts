@@ -1,16 +1,22 @@
 import type {CharityAmountData} from "./common";
-import type {EventBroadcasterInfo} from "../common";
+import type {EventBroadcaster} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#charity-campaign-progress-event
+ * Sends notifications when progress is made towards the campaign's goal or when the broadcaster changes the fundraising
+ * goal.
+ *
+ * @remarks It's possible to receive this event before the Start event.
+ * To get donation information, subscribe to the channel.charity_campaign.donate event.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/charity#channel-charity-campaign-progress
  */
-export interface CharityCampaignProgressEvent extends EventBroadcasterInfo {
+export interface CharityCampaignProgressEvent extends EventBroadcaster {
     /**
      * An ID that identifies the charity campaign.
      */
     id: string;
     /**
-     * The charity’s name.
+     * The charity's name.
      */
     charity_name: string;
     /**
@@ -18,13 +24,16 @@ export interface CharityCampaignProgressEvent extends EventBroadcasterInfo {
      */
     charity_description: string;
     /**
-     * A URL to an image of the charity’s logo.
+     * A URL to an image of the charity's logo.
      *
-     * @remarks The image’s type is PNG and its size is 100px X 100px.
+     * @remarks The image is typically a PNG that's 100px X 100px.
+     * If larger, it is recommended to squash the image and present as a square size.
      */
     charity_logo: string;
     /**
-     * A URL to the charity’s website.
+     * A URL to the charity's website.
+     *
+     * @remarks Is an empty string if the charity doesn't have a website.
      */
     charity_website: string;
     /**
@@ -32,7 +41,9 @@ export interface CharityCampaignProgressEvent extends EventBroadcasterInfo {
      */
     current_amount: CharityAmountData;
     /**
-     * An object that contains the campaign’s target fundraising goal.
+     * An object that contains the campaign's target fundraising goal.
+     *
+     * @remarks If the broadcaster didn't set a goal, `value` is **0**.
      */
     target_amount: CharityAmountData;
 }

@@ -1,7 +1,9 @@
-import type {APIResponse} from "../common";
+import type {APIPartialUser, RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-pinned-chat-message
+ * Cheermote metadata.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-pinned-chat-message
  */
 export interface APIPinnedChatMessageFragmentCheermote {
     /**
@@ -19,7 +21,9 @@ export interface APIPinnedChatMessageFragmentCheermote {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-pinned-chat-message
+ * Emote metadata.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-pinned-chat-message
  */
 export interface APIPinnedChatMessageFragmentEmote {
     /**
@@ -35,23 +39,39 @@ export interface APIPinnedChatMessageFragmentEmote {
      */
     owner_id: string;
     /**
-     * The emote formats available.
+     * The emote's format, as a single-item list: **animated** if the emote is animated; otherwise, **static**.
      */
     format: string[];
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-pinned-chat-message
+ * The fragment type.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-pinned-chat-message
  */
 export enum APIPinnedChatMessageFragmentType {
+    /**
+     * A plain text fragment.
+     */
     Text = "text",
+    /**
+     * An emote fragment.
+     */
     Emote = "emote",
+    /**
+     * A Cheermote fragment.
+     */
     Cheermote = "cheermote",
+    /**
+     * A fragment that mentions a user.
+     */
     Mention = "mention",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-pinned-chat-message
+ * Ordered list of message fragments.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-pinned-chat-message
  */
 export interface APIPinnedChatMessageFragment {
     /**
@@ -64,18 +84,30 @@ export interface APIPinnedChatMessageFragment {
     text: string;
     /**
      * Cheermote metadata.
+     *
+     * @remarks Null if not a cheermote fragment.
      */
     cheermote: APIPinnedChatMessageFragmentCheermote|null;
     /**
      * Emote metadata.
+     *
+     * @remarks Null if not an emote fragment.
      */
     emote: APIPinnedChatMessageFragmentEmote|null;
+    /**
+     * Mention metadata.
+     *
+     * @remarks Null if not a mention fragment.
+     */
+    mention: APIPartialUser|null;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-pinned-chat-message
+ * The pinned message content.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-pinned-chat-message
  */
-export interface APIPinnedChatMessage {
+export interface APIPinnedChatMessageContent {
     /**
      * Plain text of the message.
      */
@@ -87,9 +119,11 @@ export interface APIPinnedChatMessage {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-pinned-chat-message
+ * Pinned messages.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-pinned-chat-message
  */
-export interface APIPinnedChatMessageData {
+export interface APIPinnedChatMessage {
     /**
      * The ID of the pinned chat message.
      */
@@ -124,16 +158,20 @@ export interface APIPinnedChatMessageData {
     pinned_by_user_name: string;
     /**
      * The pinned message content.
+     *
+     * @remarks Null if the content isn't available.
      */
-    message: APIPinnedChatMessage;
+    message: APIPinnedChatMessageContent|null;
     /**
      * RFC3339 timestamp of when the message was pinned.
      */
     starts_at: string;
     /**
-     * RFC3339 expiry timestamp. Null if pinned until stream ends.
+     * RFC3339 expiry timestamp.
+     *
+     * @remarks Null if pinned until stream ends.
      */
-    ends_at: string;
+    ends_at: string|null;
     /**
      * RFC3339 timestamp of last update.
      */
@@ -141,34 +179,50 @@ export interface APIPinnedChatMessageData {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-pinned-chat-message
+ * The query parameters for the *Get Pinned Chat Message* endpoint.
+ *
+ * @remarks Gets the currently pinned message for the specified broadcaster's chat room, including message fragments.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-pinned-chat-message
  */
-export interface RESTGetPinnedChatMessageRequestParams {
+export interface RESTGetPinnedChatMessageQueryParams {
     /**
      * The ID of the broadcaster that owns the chat room.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that has permission to moderate the broadcaster’s chat room.
+     * The ID of the broadcaster or a user that has permission to moderate the broadcaster's chat room.
+     *
+     * @remarks This ID must match the user ID in the user access token.
      */
     moderator_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-pinned-chat-message
+ * Pinned messages.
+ *
+ * @remarks Empty if none pinned.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-pinned-chat-message
  */
-export interface RESTGetPinnedChatMessageResponse extends APIResponse<APIPinnedChatMessage> {}
+export interface RESTGetPinnedChatMessageResponseBody extends RESTResponseBody<APIPinnedChatMessage> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#pin-chat-message
+ * The query parameters for the *Pin Chat Message* endpoint.
+ *
+ * @remarks Pins a chat message to the top of the specified broadcaster's chat room.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#pin-chat-message
  */
-export interface RESTPutPinChatMessageRequestParams {
+export interface RESTPutPinChatMessageQueryParams {
     /**
      * The ID of the broadcaster that owns the chat room.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that has permission to moderate the broadcaster’s chat room.
+     * The ID of the broadcaster or a user that has permission to moderate the broadcaster's chat room.
+     *
+     * @remarks This ID must match the user ID in the user access token.
      */
     moderator_id: string;
     /**
@@ -178,26 +232,38 @@ export interface RESTPutPinChatMessageRequestParams {
     /**
      * The number of seconds the message should be pinned for.
      *
-     * @remarks Minimum: 30. Maximum: 1800. If not specified, the message will be pinned until the stream ends.
+     * @remarks Minimum: 30.
+     * Maximum: 1800.
+     * If not specified, the message will be pinned until the stream ends.
      */
     duration_seconds?: number;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-pinned-chat-message
+ * The query parameters for the *Update Pinned Chat Message* endpoint.
+ *
+ * @remarks Updates the duration of an existing pinned chat message.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#update-pinned-chat-message
  */
-export interface RESTPatchPinnedChatMessageRequestParams extends RESTPutPinChatMessageRequestParams {}
+export interface RESTPatchPinnedChatMessageQueryParams extends RESTPutPinChatMessageQueryParams {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#unpin-chat-message
+ * The query parameters for the *Unpin Chat Message* endpoint.
+ *
+ * @remarks Unpins a pinned chat message from the specified broadcaster's chat room.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#unpin-chat-message
  */
-export interface RESTDeletePinnedChatMessageRequestParams {
+export interface RESTDeletePinnedChatMessageQueryParams {
     /**
      * The ID of the broadcaster that owns the chat room.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that has permission to moderate the broadcaster’s chat room.
+     * The ID of the broadcaster or a user that has permission to moderate the broadcaster's chat room.
+     *
+     * @remarks This ID must match the user ID in the user access token.
      */
     moderator_id: string;
     /**

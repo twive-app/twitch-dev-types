@@ -1,7 +1,9 @@
-import type {APIResponse} from "./common";
+import type {RESTResponseBody} from "./common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#modify-channel-information
+ * A label that should be set as one of the channel's CCLs.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/channels#modify-channel-information
  */
 export interface APIContentClassificationLabelSettings {
     /**
@@ -16,7 +18,10 @@ export interface APIContentClassificationLabelSettings {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#modify-channel-information
+ * ID of the {@link https://help.twitch.tv/s/article/content-classification-labels Content Classification Labels} that
+ * must be added/removed from the channel.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/channels#modify-channel-information
  */
 export enum APIContentClassificationLabelId {
     /**
@@ -49,7 +54,9 @@ export enum APIContentClassificationLabelId {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-content-classification-labels
+ * Information about the available content classification labels.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/ccls#get-content-classification-labels
  */
 export interface APIContentClassificationLabel {
     /**
@@ -67,9 +74,11 @@ export interface APIContentClassificationLabel {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-content-classification-labels
+ * Locale for the Content Classification Labels.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/ccls#get-content-classification-labels
  */
-export enum RESTGetContentClassificationLabelsLocaleRequestParam {
+export enum RESTGetContentClassificationLabelsLocaleQueryParam {
     /**
      * Bulgaria
      */
@@ -189,13 +198,28 @@ export enum RESTGetContentClassificationLabelsLocaleRequestParam {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-content-classification-labels
+ * The query parameters for the *Get Content Classification Labels* endpoint.
+ *
+ * @remarks Gets information about Twitch content classification labels.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/ccls#get-content-classification-labels
  */
-export interface RESTGetContentClassificationLabelsRequestParams {
-    locale?: RESTGetContentClassificationLabelsLocaleRequestParam;
+export interface RESTGetContentClassificationLabelsQueryParams {
+    /**
+     * Locale for the Content Classification Labels.
+     *
+     * @remarks You may specify a maximum of 1 locale.
+     * Default: '"en-US"' Supported locales: '"ar-SA", "bg-BG", "cs-CZ", "da-DK", "de-DE", "el-GR", "en-GB", "en-US",
+     * "es-ES", "es-MX", "fi-FI", "fr-FR", "hu-HU", "it-IT", "ja-JP", "ko-KR", "nl-NL", "no-NO", "pl-PL", "pt-BR",
+     * "pt-PT", "ro-RO", "ru-RU", "sk-SK", "sv-SE", "th-TH", "tr-TR", "uk-UA", "vi-VN", "zh-CN", "zh-TW"' If the locale
+     * isn't supported, the closest supported locale is used, or en-US if none is close.
+     */
+    locale?: RESTGetContentClassificationLabelsLocaleQueryParam;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-content-classification-labels
+ * A list that contains information about the available content classification labels.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/ccls#get-content-classification-labels
  */
-export interface RESTGetContentClassificationLabelsResponse extends APIResponse<APIContentClassificationLabel> {}
+export interface RESTGetContentClassificationLabelsResponseBody extends RESTResponseBody<APIContentClassificationLabel> {}

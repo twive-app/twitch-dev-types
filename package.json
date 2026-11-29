@@ -3,8 +3,11 @@
     "name": "twitch-dev-types",
     "description": "Up-to-date Twitch Typings based on the official Twitch Dev Docs",
     "version": "1.6.2",
-    "homepage": "https://github.com/twive-app",
-    "author": "twive.app",
+    "main": "./index.js",
+    "types": "./index.d.ts",
+    "sideEffects": false,
+    "homepage": "https://github.com/twive-app/twitch-dev-types#readme",
+    "author": "aysib07 <dev@aysib07.de>",
     "keywords": [
         "twitch",
         "twitch api",
@@ -40,29 +43,34 @@
         "*.{d.ts,d.ts.map,js,js.map}"
     ],
     "scripts": {
-        "build:ci": "tsc --noEmit --incremental false",
-        "build:node": "tsc",
-        "lint": "eslint --fix --ext ts .",
+        "build": "tsc",
+        "typecheck": "tsc --noEmit --incremental false",
+        "lint:check": "eslint .",
+        "lint:fix": "eslint --fix .",
+        "lint:commits": "commitlint --from origin/main --to HEAD",
+        "release:preview": "node scripts/release-preview.mjs",
         "prepare": "husky"
     },
     "license": "MIT",
     "devDependencies": {
         "@commitlint/cli": "^21.2.2",
         "@commitlint/config-angular": "^21.2.2",
+        "@semantic-release/git": "^11.0.1",
         "@typescript-eslint/eslint-plugin": "^8.70.0",
         "@typescript-eslint/parser": "^8.70.0",
+        "conventional-changelog-conventionalcommits": "^9.3.1",
         "eslint": "^10.10.0",
         "eslint-plugin-unicorn": "^75.0.0",
         "husky": "^9.1.7",
         "jiti": "^2.7.0",
         "lint-staged": "^17.5.1",
+        "semantic-release": "^25.0.9",
         "typescript": "^6.0.3",
         "typescript-eslint": "^8.69.0"
     },
     "publishConfig": {
         "provenance": true,
-        "access": "public",
-        "registry": "https://registry.npmjs.org"
+        "access": "public"
     },
     "repository": {
         "type": "git",
@@ -72,14 +80,7 @@
         "url": "https://github.com/twive-app/twitch-dev-types/issues"
     },
     "lint-staged": {
-        "{api,authentication,eventsub}/**/*.{ts,d.ts,d.ts.map,js,js.map}": [
-            "eslint --fix",
-            "eslint"
-        ],
-        "*.{ts,d.ts,d.ts.map,js,js.map}": [
-            "eslint --fix",
-            "eslint"
-        ]
+        "*.ts": "eslint --fix"
     },
     "commitlint": {
         "extends": [
@@ -104,15 +105,14 @@
                     "docs",
                     "build",
                     "chore",
-                    "src",
                     "ci",
                     "revert"
                 ]
             ],
             "scope-case": [
-                1,
+                2,
                 "always",
-                "pascal-case"
+                "lower-case"
             ]
         }
     }

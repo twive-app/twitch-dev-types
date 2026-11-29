@@ -1,68 +1,67 @@
-import type {APIPaginatedResponse, RESTPaginationRequestParams} from "../common";
+import type {RESTPaginatedResponseBody, APIPartialUser, RESTPaginationQueryParams} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-channel-vips
+ * The query parameters for the *Get VIPs* endpoint.
+ *
+ * @remarks Gets a list of the broadcaster's VIPs.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-vips
  */
-export interface APIChannelVIP {
+export interface RESTGetVIPsQueryParams extends RESTPaginationQueryParams {
     /**
-     * An ID that uniquely identifies the VIP user.
-     */
-    user_id: string;
-    /**
-     * The user’s display name.
-     */
-    user_name: string;
-    /**
-     * The user’s login name.
-     */
-    user_login: string;
-}
-
-/**
- * @see https://dev.twitch.tv/docs/api/reference/#get-vips
- */
-export interface RESTGetVIPsRequestParams extends RESTPaginationRequestParams {
-    /**
-     * Filters the list for specific VIPs. 
-     * 
-     * @remarks To specify more than one user, include the user_id parameter for each user to get.
-     * For example, `&user_id=1234&user_id=5678`. The maximum number of IDs that you may specify is 100.
-     * Ignores the ID of those users in the list that aren’t VIPs.
+     * Filters the list for specific VIPs.
+     *
+     * @remarks To specify more than one user, include the *user_id* parameter for each user to get.
+     * For example, `&user_id=1234&user_id=5678`.
+     * The maximum number of IDs that you may specify is 100.
+     * Ignores the ID of those users in the list that aren't VIPs.
      */
     user_id?: string;
     /**
      * The ID of the broadcaster whose list of VIPs you want to get.
-     * 
-     * @remarks ID must match the **user_id** in the authentication token.
+     *
+     * @remarks This ID must match the user ID in the access token.
      */
     broadcaster_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-vips
+ * The list of VIPs.
+ *
+ * @remarks The list is empty if the broadcaster doesn't have VIP users.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-vips
  */
-export interface RESTGetVIPsResponse extends APIPaginatedResponse<APIChannelVIP> {}
+export interface RESTGetVIPsResponseBody extends RESTPaginatedResponseBody<APIPartialUser> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#add-channel-vip
+ * The query parameters for the *Add Channel VIP* endpoint.
+ *
+ * @remarks Adds the specified user as a VIP in the broadcaster's channel.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#add-channel-vip
  */
-export interface RESTPostChannelVIPRequestParams {
+export interface RESTPostChannelVIPQueryParams {
     /**
      * The ID of the user to give VIP status to.
      */
     user_id: string;
     /**
-     * The ID of the broadcaster that’s adding the user as a VIP.
+     * The ID of the broadcaster that's adding the user as a VIP.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the access token.
      */
     broadcaster_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#remove-channel-vip
+ * The query parameters for the *Remove Channel VIP* endpoint.
+ *
+ * @remarks Removes the specified user as a VIP in the broadcaster's channel.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#remove-channel-vip
  */
-export interface RESTDeleteChannelVIPRequestParams {
+export interface RESTDeleteChannelVIPQueryParams {
     /**
      * The ID of the user to remove VIP status from.
      */

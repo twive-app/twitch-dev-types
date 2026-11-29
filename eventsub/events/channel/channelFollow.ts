@@ -1,9 +1,11 @@
-import type {EventBroadcasterInfo, EventUserInfo} from "../common";
+import type {EventBroadcaster, EventUser} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-follow-event
+ * The `channel.follow` subscription type sends a notification when a specified channel receives a follow.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-follow
  */
-export interface ChannelFollowEvent extends EventUserInfo, EventBroadcasterInfo {
+export interface ChannelFollowEvent extends EventUser, EventBroadcaster {
     /**
      * RFC3339 timestamp of when the follow occurred.
      */

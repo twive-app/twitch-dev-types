@@ -1,25 +1,53 @@
-import type {APIResponse} from "../common";
+import type {RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#add-suspicious-status-to-chat-user
+ * The type of suspicious status.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#add-suspicious-status-to-chat-user
  */
 export enum APISuspiciousUserStatus {
+    /**
+     * The user is monitored; their messages appear in chat.
+     */
     ActiveMonitoring = "ACTIVE_MONITORING",
+    /**
+     * The user is restricted; their messages are withheld from chat.
+     */
     Restricted = "RESTRICTED",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#add-suspicious-status-to-chat-user
+ * The type of suspicious user.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#add-suspicious-status-to-chat-user
  */
 export enum APISuspiciousUserType {
-    ManualAdded = "MANUAL_ADDED",
+    /**
+     * The status was added manually by the broadcaster or a moderator.
+     */
+    ManuallyAdded = "MANUALLY_ADDED",
+    /**
+     * Twitch detected the user as a possible ban evader.
+     */
     DetectedBanEvader = "DETECTED_BAN_EVADER",
+    /**
+     * Twitch detected the user as a suspicious chatter.
+     */
     DetectedSusChatter = "DETECTED_SUS_CHATTER",
+    /**
+     * The user is banned in a channel that shares a chat session with the broadcaster.
+     */
     BannedInSharedChannel = "BANNED_IN_SHARED_CHANNEL",
+    /**
+     * A type that isn't listed here.
+     */
+    UnknownType = "UNKNOWN_TYPE",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#add-suspicious-status-to-chat-user
+ * An item in the list of one object containing information about the suspicious user action.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#add-suspicious-status-to-chat-user
  */
 export interface APISuspiciousUser {
     /**
@@ -49,7 +77,9 @@ export interface APISuspiciousUser {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#remove-suspicious-status-from-chat-user
+ * An item in the list of one object containing information about the suspicious user action.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#remove-suspicious-status-from-chat-user
  */
 export interface APIRemovedSuspiciousUser extends Omit<APISuspiciousUser, "status"> {
     /**
@@ -59,21 +89,31 @@ export interface APIRemovedSuspiciousUser extends Omit<APISuspiciousUser, "statu
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#add-suspicious-status-to-chat-user
+ * The query parameters for the *Add Suspicious Status to Chat User* endpoint.
+ *
+ * @remarks Adds a suspicious user status to a chatter on the broadcaster's channel.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#add-suspicious-status-to-chat-user
  */
-export interface RESTPostSuspiciousStatusToChatUserRequestParams {
+export interface RESTPostSuspiciousStatusToChatUserQueryParams {
     /**
      * The user ID of the broadcaster, indicating the channel where the status is being applied.
      */
     broadcaster_id: string;
     /**
      * The user ID of the moderator who is applying the status.
+     *
+     * @remarks This ID must match the user ID in the user access token.
      */
     moderator_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#add-suspicious-status-to-chat-user
+ * The request body for the *Add Suspicious Status to Chat User* endpoint.
+ *
+ * @remarks Adds a suspicious user status to a chatter on the broadcaster's channel.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#add-suspicious-status-to-chat-user
  */
 export interface RESTPostSuspiciousStatusToChatUserRequestBody {
     /**
@@ -87,20 +127,28 @@ export interface RESTPostSuspiciousStatusToChatUserRequestBody {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#add-suspicious-status-to-chat-user
+ * An array with one object containing information about the suspicious user action.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#add-suspicious-status-to-chat-user
  */
-export interface RESTPostSuspiciousStatusToChatUserResponse extends APIResponse<APISuspiciousUser> {}
+export interface RESTPostSuspiciousStatusToChatUserResponseBody extends RESTResponseBody<APISuspiciousUser> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#remove-suspicious-status-from-chat-user
+ * The query parameters for the *Remove Suspicious Status From Chat User* endpoint.
+ *
+ * @remarks Remove a suspicious user status from a chatter on broadcaster's channel.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#remove-suspicious-status-from-chat-user
  */
-export interface RESTDeleteSuspiciousStatusFromChatUserRequestParams {
+export interface RESTDeleteSuspiciousStatusFromChatUserQueryParams {
     /**
      * The user ID of the broadcaster, indicating the channel where the status is being removed.
      */
     broadcaster_id: string;
     /**
      * The user ID of the moderator who is removing the status.
+     *
+     * @remarks This ID must match the user ID in the user access token.
      */
     moderator_id: string;
     /**
@@ -110,6 +158,8 @@ export interface RESTDeleteSuspiciousStatusFromChatUserRequestParams {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#remove-suspicious-status-from-chat-user
+ * An array with one object containing information about the suspicious user action.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#remove-suspicious-status-from-chat-user
  */
-export interface RESTDeleteSuspiciousStatusFromChatUserResponse extends APIResponse<APIRemovedSuspiciousUser> {}
+export interface RESTDeleteSuspiciousStatusFromChatUserResponseBody extends RESTResponseBody<APIRemovedSuspiciousUser> {}

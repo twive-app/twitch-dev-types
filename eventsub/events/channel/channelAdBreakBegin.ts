@@ -1,18 +1,24 @@
-import type {EventBroadcasterInfo} from "../common";
+import type {EventBroadcaster} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/eventsub/eventsub-reference/#channel-ad-break-begin-event
+ * The `channel.ad_break.begin` subscription type sends a notification when a user runs a midroll commercial break,
+ * either manually or automatically via ads manager.
+ *
+ * @see https://dev.twitch.tv/docs/eventsub/reference/channel#channel-ad-break-begin
  */
-export interface ChannelAdBreakBeginEvent extends EventBroadcasterInfo {
+export interface ChannelAdBreakBeginEvent extends EventBroadcaster {
     /**
-     * Length in seconds of the mid-roll ad break requested.
+     * The length of the ad break, in seconds.
+     *
+     * @remarks This can differ from the length that was requested; for example, Twitch shortens a request that's longer
+     * than the maximum allowed for the channel.
      */
     duration_seconds: number;
     /**
-     * The UTC timestamp of when the ad break began, in RFC3339 format.
+     * The UTC date and time (in RFC3339 format) of when the ad break began.
      *
-     * @remarks Note that there is potential delay between this event, when the streamer requested the ad break,
-     * and when the viewers will see ads.
+     * @remarks This can be several seconds after the ad break was requested, and viewers may start seeing ads later
+     * than this time.
      */
     started_at: string;
     /**
@@ -20,15 +26,19 @@ export interface ChannelAdBreakBeginEvent extends EventBroadcasterInfo {
      */
     is_automatic: boolean;
     /**
-     * The ID of the user that requested the ad. For automatic ads, this will be the ID of the broadcaster.
+     * The ID of the user that requested the ad.
+     *
+     * @remarks For automatic ads, this is the ID of the broadcaster.
+     * If the ad break was synchronized from another channel during a co-streamed event, this is the ID of the channel
+     * that ran the original ad break, and `is_automatic` reflects that ad break.
      */
-    request_user_id: string;
+    requester_user_id: string;
     /**
      * The login of the user that requested the ad.
      */
-    request_user_login: string;
+    requester_user_login: string;
     /**
      * The display name of the user that requested the ad.
      */
-    request_user_name: string;
+    requester_user_name: string;
 }

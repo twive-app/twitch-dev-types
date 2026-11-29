@@ -2,20 +2,20 @@
 .idea/
 .vscode/
 
-# Dependencies
+# Dependencies (no lockfile – the package has no runtime dependencies)
 node_modules/
 package-lock.json
 
-# Build outputs
+# Build outputs (npm run build) – only published to npm, never committed
 api/**/*.d.ts
 api/**/*.d.ts.map
 api/**/*.js
 api/**/*.js.map
 
-auth/**/*.d.ts
-auth/**/*.d.ts.map
-auth/**/*.js
-auth/**/*.js.map
+authentication/**/*.d.ts
+authentication/**/*.d.ts.map
+authentication/**/*.js
+authentication/**/*.js.map
 
 eventsub/**/*.d.ts
 eventsub/**/*.d.ts.map
@@ -26,9 +26,17 @@ eventsub/**/*.js.map
 *.d.ts.map
 *.js
 *.js.map
+*.tsbuildinfo
+*.tgz
 
 # Environment variables
 .npmrc
 
 # Others
-tests/
+test/
+
+# Working files of the Twitch changelog automation
+.twitch-changelog/
+
+# Claude Code (local, personal settings)
+.claude/settings.local.json

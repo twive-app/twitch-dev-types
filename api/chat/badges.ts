@@ -1,7 +1,9 @@
-import type {APIResponse} from "../common";
+import type {RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-channel-chat-badges
+ * A chat badge of a badge set.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-channel-chat-badges
  */
 export interface APIChatBadgeVersion {
     /**
@@ -42,7 +44,9 @@ export interface APIChatBadgeVersion {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-channel-chat-badges
+ * An item in the list of chat badges.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-channel-chat-badges
  */
 export interface APIChatBadge {
     /**
@@ -56,9 +60,13 @@ export interface APIChatBadge {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-channel-chat-badges
+ * The query parameters for the *Get Channel Chat Badges* endpoint.
+ *
+ * @remarks Gets the broadcaster's list of custom chat badges.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-channel-chat-badges
  */
-export interface RESTGetChannelChatBadgesRequestParams {
+export interface RESTGetChannelChatBadgesQueryParams {
     /**
      * The ID of the broadcaster whose chat badges you want to get.
      */
@@ -66,11 +74,23 @@ export interface RESTGetChannelChatBadgesRequestParams {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-global-chat-badges
+ * The list of chat badges.
+ *
+ * @remarks The list is sorted in ascending order by `set_id`, and within a set, the list is sorted in ascending order
+ * by `id`.
+ * The IDs are compared as strings, not as numbers, so '10000' sorts before '5000'.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-channel-chat-badges
  */
-export interface RESTGetChannelChatBadgesResponse extends APIResponse<APIChatBadge> {}
+export interface RESTGetChannelChatBadgesResponseBody extends RESTResponseBody<APIChatBadge> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-global-chat-badges
+ * The list of chat badges.
+ *
+ * @remarks The list is sorted in ascending order by `set_id`, and within a set, the list is sorted in ascending order
+ * by `id`.
+ * The IDs are compared as strings, not as numbers, so '10000' sorts before '5000'.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/chat#get-global-chat-badges
  */
-export interface RESTGetGlobalChatBadgesResponse extends APIResponse<APIChatBadge> {}
+export interface RESTGetGlobalChatBadgesResponseBody extends RESTResponseBody<APIChatBadge> {}

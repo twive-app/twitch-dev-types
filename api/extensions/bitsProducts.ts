@@ -1,12 +1,14 @@
-import type {APIResponse} from "../common";
+import type {RESTResponseBody} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extension-bits-products
+ * An object that contains the product's cost information.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-bits-products
  */
 export interface APIExtensionBitsProductCost {
     /**
      * The product’s price.
-     * 
+     *
      * @remarks The minimum price is 1 and the maximum is 10000.
      */
     amount: number;
@@ -17,21 +19,25 @@ export interface APIExtensionBitsProductCost {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extension-bits-products
+ * An item in the list of Bits products that the extension created.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-bits-products
  */
 export interface APIExtensionBitsProduct {
     /**
-     * The product’s SKU. 
+     * The product’s SKU.
      * @remarks The SKU is unique across an extension’s products.
      */
     sku: string;
     /**
-     * An object that contains the product’s cost information.
+     * An object that contains the product's cost information.
+     *
+     * @remarks Is **null** if the product doesn't have a cost.
      */
-    cost: APIExtensionBitsProductCost;
+    cost: APIExtensionBitsProductCost|null;
     /**
      * A Boolean value that indicates whether the product is in development.
-     * 
+     *
      * @remarks If **true**, the product is not available for public use.
      */
     in_development: boolean;
@@ -41,12 +47,14 @@ export interface APIExtensionBitsProduct {
     display_name: string;
     /**
      * The date and time, in RFC3339 format, when the product expires.
+     *
+     * @remarks Is **null** if the product doesn't expire.
      */
-    expiration: string;
+    expiration: string|null;
     /**
      * A Boolean value that determines whether Bits product purchase events are broadcast to all instances of an
      * extension on a channel.
-     * 
+     *
      * @remarks The events are broadcast via the **onTransactionComplete** helper callback.
      * Is **true** if the event is broadcast to all instances.
      */
@@ -54,32 +62,47 @@ export interface APIExtensionBitsProduct {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extension-bits-products
+ * The query parameters for the *Get Extension Bits Products* endpoint.
+ *
+ * @remarks Gets the list of Bits products that belongs to the extension.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-bits-products
  */
-export interface RESTGetExtensionBitsProductsRequestParams {
+export interface RESTGetExtensionBitsProductsQueryParams {
     /**
      * A Boolean value that determines whether to include disabled or expired Bits products in the response.
-     * 
+     *
      * @remarks The default is **false**.
      */
     should_include_all?: boolean;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-extension-bits-products
+ * A list of Bits products that the extension created.
+ *
+ * @remarks The list is in ascending SKU order.
+ * The list is empty if the extension hasn't created any products, or they're all expired or disabled.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-bits-products
  */
-export interface RESTGetExtensionBitsProductsResponse extends APIResponse<APIExtensionBitsProduct> {}
+export interface RESTGetExtensionBitsProductsResponseBody extends RESTResponseBody<APIExtensionBitsProduct> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-extension-bits-product
+ * The request body for the *Update Extension Bits Product* endpoint.
+ *
+ * @remarks Adds or updates a Bits product that the extension created.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#update-extension-bits-product
  */
 export interface RESTPutExtensionBitsProductRequestBody {
     /**
      * The product's SKU.
      *
-     * @remarks The SKU must be unique within an extension. The product's SKU cannot be changed.
-     * The SKU may contain only alphanumeric characters, dashes (-), underscores (_), and periods (.)
-     * and is limited to a maximum of 255 characters. No spaces.
+     * @remarks The SKU must be unique within an extension.
+     * The product's SKU cannot be changed.
+     * The SKU may contain only alphanumeric characters, dashes (-), underscores (_), and periods (.) and is limited to
+     * a maximum of 255 characters.
+     * No spaces.
      */
     sku: string;
     /**
@@ -89,7 +112,7 @@ export interface RESTPutExtensionBitsProductRequestBody {
     /**
      * The product's name as displayed in the extension.
      *
-     * @remarks The maximum length is 255 characters.
+     * @remarks The name must be valid UTF-8 and may contain a maximum of 255 bytes.
      */
     display_name: string;
     /**
@@ -102,21 +125,23 @@ export interface RESTPutExtensionBitsProductRequestBody {
     /**
      * The date and time, in RFC3339 format, when the product expires.
      *
-     * @remarks If not set, the product does not expire. To disable the product, set the expiration date to a date in
-     * the past.
+     * @remarks If not set, the product does not expire.
+     * To disable the product, set the expiration date to a date in the past.
      */
     expiration?: string;
     /**
      * A Boolean value that determines whether Bits product purchase events are broadcast to all instances of the
      * extension on a channel.
      *
-     * @remarks The events are broadcast via the `onTransactionComplete` helper callback.
-     * Set to **true** if the event is broadcast to all instances. The default is **false**.
+     * @remarks The events are broadcast via the 'onTransactionComplete' helper callback.
+     * The default is **false**.
      */
     is_broadcast?: boolean;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-extension-bits-product
+ * A list that contains the product that you added or updated.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/extensions#update-extension-bits-product
  */
-export interface RESTPutExtensionBitsProductResponse extends APIResponse<APIExtensionBitsProduct> {}
+export interface RESTPutExtensionBitsProductResponseBody extends RESTResponseBody<APIExtensionBitsProduct> {}

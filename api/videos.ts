@@ -1,7 +1,9 @@
-import type {APIPaginatedResponse, APIResponse, RESTPaginationRequestParams} from "./common";
+import type {RESTPaginatedResponseBody, RESTResponseBody, RESTPaginationQueryParams} from "./common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-videos
+ * The video's type.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/videos#get-videos
  */
 export enum APIVideoType {
     /**
@@ -16,10 +18,24 @@ export enum APIVideoType {
      * A video that the broadcaster uploaded to their video library.
      */
     Upload = "upload",
+    /**
+     * A past Premiere.
+     *
+     * @remarks Returned only when you get videos by *id*.
+     */
+    PastPremiere = "past_premiere",
+    /**
+     * A video uploaded for a Premiere.
+     *
+     * @remarks Returned only when you get videos by *id*.
+     */
+    PremiereUpload = "premiere_upload",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-videos
+ * The segments that Twitch Audio Recognition muted; otherwise, **null**.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/videos#get-videos
  */
 export interface APIVideoMutedSegment {
     /**
@@ -33,7 +49,9 @@ export interface APIVideoMutedSegment {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-videos
+ * An item in the list of published videos that match the filter criteria.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/videos#get-videos
  */
 export interface APIVideo {
     /**
@@ -71,7 +89,7 @@ export interface APIVideo {
     /**
      * The date and time, in UTC, of when the video was published. The timestamp is in RFC3339 format.
      */
-    published_at: string;
+    published_at: string|null;
     /**
      * The video's URL.
      */
@@ -117,9 +135,11 @@ export interface APIVideo {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-videos
+ * The order to sort the returned videos in.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/videos#get-videos
  */
-export enum RESTGetVideosSortRequestParam {
+export enum RESTGetVideosSortQueryParam {
     /**
      * Sort the results in descending order by when they were created (i.e., latest video first).
      */
@@ -135,88 +155,132 @@ export enum RESTGetVideosSortRequestParam {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-videos
+ * A filter used to filter the list of videos by when they were created.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/videos#get-videos
  */
-export enum RESTGetVideosPeriodRequestParam {
+export enum RESTGetVideosPeriodQueryParam {
+    /**
+     * Videos published in all periods.
+     *
+     * @remarks This is the default value.
+     */
     All = "all",
+    /**
+     * Videos published in the last day.
+     */
     Day = "day",
+    /**
+     * Videos published in the last week.
+     */
     Week = "week",
+    /**
+     * Videos published in the last month.
+     */
     Month = "month",
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-videos
+ * The query parameters for the *Get Videos* endpoint.
+ *
+ * @remarks Gets information about one or more published videos.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/videos#get-videos
  */
-export interface RESTGetVideosRequestParams extends RESTPaginationRequestParams {
+export interface RESTGetVideosQueryParams extends RESTPaginationQueryParams {
     /**
      * A list of IDs that identify the videos you want to get.
      *
      * @remarks To get more than one video, include this parameter for each video you want to get.
-     * For example, `id=1234&id=5678`. You may specify a maximum of 100 IDs. The endpoint ignores duplicate IDs
-     * and IDs that weren't found (if there's at least one valid ID).
+     * For example, `id=1234&id=5678`.
+     * You may specify a maximum of 100 IDs.
+     * The endpoint ignores duplicate IDs and IDs that weren't found.
+     * The *id*, *user_id*, and *game_id* parameters are mutually exclusive.
      */
-    id: string;
+    id?: string;
     /**
      * The ID of the user whose list of videos you want to get.
+     *
+     * @remarks The *id*, *user_id*, and *game_id* parameters are mutually exclusive.
      */
-    user_id: string;
+    user_id?: string;
     /**
      * A category or game ID.
+     *
+     * @remarks The response contains a maximum of 500 videos that show this content.
+     * To get category/game IDs, use the {@link https://dev.twitch.tv/docs/api/reference/search#search-categories Search
+     * Categories} endpoint.
+     * The *id*, *user_id*, and *game_id* parameters are mutually exclusive.
      */
-    game_id: string;
+    game_id?: string;
     /**
      * A filter used to filter the list of videos by the language that the video owner broadcasts in.
-     * For example, to get videos that were broadcast in German, set this parameter to the ISO 639-1 two-letter code
-     * for German (i.e., DE).
      *
-     * @remarks If the language is not supported, use “other.”
-     * Specify this parameter only if you specify the *game_id* query parameter.
+     * @remarks For example, to get videos that were broadcast in German, set this parameter to the ISO 639-1 two-letter
+     * code for German (i.e., DE).
+     * For a list of supported languages, see {@link https://help.twitch.tv/s/article/languages-on-twitch#streamlang
+     * Supported Stream Language}.
+     * If the language is not supported, use "other".
+     * To filter by more than one language, separate the codes with commas (for example, de,en).
+     * Specify this parameter only if you specify the *game_id* or *user_id* query parameter.
+     * If you specify *game_id* but not *language*, the API filters by the first language in the request's
+     * Accept-Language header, if the request includes one.
      */
     language?: string;
     /**
-     * A filter used to filter the list of videos by when they were published.
-     * For example, videos published in the last week.
+     * A filter used to filter the list of videos by when they were created.
      *
-     * @remarks The default is "all," which returns videos published in all periods.
-     * Specify this parameter only if you specify the *game_id* or *user_id* query parameter.
+     * @remarks For example, videos created in the last week.
+     * The default is *all*.
      */
-    period?: RESTGetVideosPeriodRequestParam;
+    period?: RESTGetVideosPeriodQueryParam;
     /**
      * The order to sort the returned videos in.
      *
-     * @remarks The default is "time."
-     * Specify this parameter only if you specify the `game_id` or `user_id` query parameter.
+     * @remarks The default is *time*.
+     * If you specify *user_id*, the API sorts by when the videos were published, or by when they were created if they
+     * weren't published.
      */
-    sort?: RESTGetVideosSortRequestParam;
+    sort?: RESTGetVideosSortQueryParam;
     /**
      * A filter used to filter the list of videos by the video's type.
      *
-     * @remarks The default is "all," which returns all video types.
-     * Specify this parameter only if you specify the *game_id* or *user_id* query parameter.
+     * @remarks The default is *all*.
      */
-    type?: APIVideoType|"all";
+    type?: APIVideoType.Archive|APIVideoType.Highlight|APIVideoType.Upload|"all";
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-videos
+ * The list of published videos that match the filter criteria.
+ *
+ * @remarks The list is always empty if the request comes from a region where videos aren't available.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/videos#get-videos
  */
-export interface RESTGetVideosResponse extends APIPaginatedResponse<APIVideo> {}
+export interface RESTGetVideosResponseBody extends RESTPaginatedResponseBody<APIVideo> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#delete-videos
+ * The query parameters for the *Delete Videos* endpoint.
+ *
+ * @remarks Deletes one or more videos.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/videos#delete-videos
  */
-export interface RESTDeleteVideoRequestParams {
+export interface RESTDeleteVideoQueryParams {
     /**
      * The list of videos to delete.
      *
-     * @remarks To specify more than one video, include the id parameter for each video to delete.
-     * For example, `id=1234&id=5678`. You can delete a maximum of 5 videos per request. Ignores invalid video IDs.
-     * If the user doesn’t have permission to delete one of the videos in the list, none of the videos are deleted.
+     * @remarks To specify more than one video, include the *id* parameter for each video to delete.
+     * For example, `id=1234&id=5678`.
+     * You can delete a maximum of 5 videos per request.
+     * If any ID doesn't identify a video that the user has permission to delete, none of the videos are deleted.
      */
     id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#delete-videos
+ * The list of IDs of the videos that were deleted.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/videos#delete-videos
  */
-export interface RESTDeleteVideoResponse extends APIResponse<string> {}
+export interface RESTDeleteVideoResponseBody extends RESTResponseBody<string> {}

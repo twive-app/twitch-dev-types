@@ -1,11 +1,13 @@
-import type {APIPaginatedResponse, APIResponse, RESTPaginationRequestParams} from "./common";
+import type {RESTPaginatedResponseBody, RESTResponseBody, RESTPaginationQueryParams} from "./common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-drops-entitlements
+ * The entitlement's fulfillment status.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/entitlements#get-drops-entitlements
  */
 export enum APIDropsEntitlementFulfillmentStatus {
     /**
-     *
+     * The user claimed the benefit.
      */
     Claimed = "CLAIMED",
     /**
@@ -15,7 +17,9 @@ export enum APIDropsEntitlementFulfillmentStatus {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-drops-entitlements
+ * An item in the list of entitlements.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/entitlements#get-drops-entitlements
  */
 export interface APIDropsEntitlement {
     /**
@@ -49,14 +53,20 @@ export interface APIDropsEntitlement {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-drops-entitlements
+ * The query parameters for the *Get Drops Entitlements* endpoint.
+ *
+ * @remarks Gets an organization's list of entitlements that have been granted to a game, a user, or both.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/entitlements#get-drops-entitlements
  */
-export interface RESTGetDropsEntitlementsRequestParams extends RESTPaginationRequestParams {
+export interface RESTGetDropsEntitlementsQueryParams extends RESTPaginationQueryParams {
     /**
      * An ID that identifies the entitlement to get.
-     * 
-     * @remarks Include this parameter for each entitlement you want to get. For example, `id=1234&id=5678`.
+     *
+     * @remarks Include this parameter for each entitlement you want to get.
+     * For example, `id=1234&id=5678`.
      * You may specify a maximum of 100 IDs.
+     * If you specify *id*, the *user_id*, *game_id*, and *fulfillment_status* filters don't apply.
      */
     id?: string;
     /**
@@ -68,20 +78,25 @@ export interface RESTGetDropsEntitlementsRequestParams extends RESTPaginationReq
      */
     game_id?: string;
     /**
-     * The entitlement’s fulfillment status.
-     * 
+     * The entitlement's fulfillment status.
+     *
      * @remarks Used to filter the list to only those with the specified status.
+     * The value is case-insensitive.
      */
     fulfillment_status?: APIDropsEntitlementFulfillmentStatus;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-drops-entitlements
+ * The list of entitlements.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/entitlements#get-drops-entitlements
  */
-export interface RESTGetDropsEntitlementsResponse extends APIPaginatedResponse<APIDropsEntitlement> {}
+export interface RESTGetDropsEntitlementsResponseBody extends RESTPaginatedResponseBody<APIDropsEntitlement> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-drops-entitlements
+ * A string that indicates whether the status of the entitlements in the `ids` field were successfully updated.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/entitlements#update-drops-entitlements
  */
 export enum APIUpdatedDropsEntitlementStatus {
     /**
@@ -109,9 +124,11 @@ export enum APIUpdatedDropsEntitlementStatus {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-drops-entitlements
+ * Indicates which entitlements were updated with a specific status.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/entitlements#update-drops-entitlements
  */
-export interface APIUpdatedDropsEntitlementInfo {
+export interface APIUpdatedDropsEntitlement {
     /**
      * A string that indicates whether the status of the entitlements in the `ids` field were successfully updated.
      */
@@ -123,7 +140,11 @@ export interface APIUpdatedDropsEntitlementInfo {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-drops-entitlements
+ * The request body for the *Update Drops Entitlements* endpoint.
+ *
+ * @remarks Updates the Drop entitlement's fulfillment status.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/entitlements#update-drops-entitlements
  */
 export interface RESTPatchDropsEntitlementRequestBody {
     /**
@@ -134,11 +155,15 @@ export interface RESTPatchDropsEntitlementRequestBody {
     entitlement_ids: string[];
     /**
      * The fulfillment status to set the entitlements to.
+     *
+     * @remarks The value is case-insensitive.
      */
     fulfillment_status: APIDropsEntitlementFulfillmentStatus;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#update-drops-entitlements
+ * A list that indicates which entitlements were successfully updated and those that weren't.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/entitlements#update-drops-entitlements
  */
-export interface RESTPatchDropsEntitlementsResponse extends APIResponse<APIUpdatedDropsEntitlementInfo> {}
+export interface RESTPatchDropsEntitlementsResponseBody extends RESTResponseBody<APIUpdatedDropsEntitlement> {}

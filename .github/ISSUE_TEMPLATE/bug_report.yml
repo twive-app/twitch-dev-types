@@ -1,44 +1,105 @@
 name: Bug report
-description: Report incorrect behavior, unexpected behavior or mistyped types of twitch-dev-types.
+description: A type doesn't match the Twitch Dev Docs or what Twitch actually sends.
 labels: [bug]
 
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report a bug in twitch-dev-types! Please fill out the following information as best as you can. The more information you provide, the easier it will be for us to understand and fix the problem.
+        Bug reports should only be used for types that are wrong – a field that is missing, wrongly typed, wrongly optional/nullable, or an export that doesn't work. For a whole endpoint, event or scope that is missing, use the *Missing types* template instead.
+
+        **Found a security vulnerability?** Please don't open an issue – report it privately: https://github.com/twive-app/twitch-dev-types/security/advisories/new
+
+  - type: input
+    id: type-name
+    attributes:
+      label: Affected Type
+      description: The name of the exported type, interface or enum.
+      placeholder: RESTGetStreamsResponseBody
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: Which part of the package is affected?
+      options:
+        - Twitch API (Helix)
+        - Authentication (OAuth2 / OIDC)
+        - EventSub (events, conditions, subscriptions)
+        - EventSub (WebSocket / webhook / conduit messages)
+        - Package (imports, exports, build output)
+    validations:
+      required: true
 
   - type: textarea
-    id: description
+    id: current-behavior
     attributes:
-      label: Description
-      description: Please describe the problem in as much detail as possible.
+      label: Current Behavior
+      description: What the type says now.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected Behavior
+      description: What it should be – ideally with an example of what Twitch actually returns or sends (remove tokens and client secrets).
+    validations:
+      required: true
+
+  - type: input
+    id: docs-link
+    attributes:
+      label: Twitch Docs
+      description: The link to the section of the Twitch Dev Docs that describes it.
+      placeholder: https://dev.twitch.tv/docs/api/reference/streams#get-streams
     validations:
       required: true
 
   - type: textarea
     id: codesample
     attributes:
-      label: Code sample
-      description: Include a reproducible, minimal code sample. This will be automatically formatted into code, so no need for backticks.
+      label: Code Sample
+      description: A minimal code sample that shows the problem. This will be automatically formatted into code, so no need for backticks.
       render: typescript
 
   - type: input
     id: types-version
     attributes:
-      label: Package version
-      description: Which version of the package are you using? Run `npm list twitch-dev-types` in your project directory and paste the output.
+      label: Package Version
+      description: Run `npm list twitch-dev-types` in your project directory.
+      placeholder: 2.0.0
     validations:
       required: true
+
+  - type: input
+    id: typescript-version
+    attributes:
+      label: TypeScript Version
+      description: Run `npx tsc --version` – only needed for problems with imports or the build output.
+      placeholder: 6.0.3
 
   - type: dropdown
     id: priority
     attributes:
-      label: Priority this issue
-      description: Please be realistic. If you need to elaborate on your reasoning, please use the Issue description field above.
+      label: Priority
+      description: How much does this bug affect you?
       options:
         - Low (slightly annoying)
         - Medium (should be fixed soon)
         - High (immediate attention needed)
     validations:
       required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Is there an existing issue for this?
+      description: Please [search here](https://github.com/twive-app/twitch-dev-types/issues) to see if an issue already exists for your problem.
+      options:
+        - label: I have searched the existing issues before opening this issue.
+          required: true
+        - label: I have checked the type against the current Twitch Dev Docs and the latest version of the package.
+          required: true

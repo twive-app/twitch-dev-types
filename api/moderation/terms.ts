@@ -1,7 +1,9 @@
-import type {APIPaginatedResponse, APIResponse, RESTPaginationRequestParams} from "../common";
+import type {RESTPaginatedResponseBody, RESTResponseBody, RESTPaginationQueryParams} from "../common";
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-blocked-terms
+ * An item in the list of blocked terms.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-blocked-terms
  */
 export interface APIBlockedTerm {
     /**
@@ -41,78 +43,103 @@ export interface APIBlockedTerm {
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-blocked-terms
+ * The query parameters for the *Get Blocked Terms* endpoint.
+ *
+ * @remarks Gets the broadcaster's list of non-private, blocked words or phrases.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-blocked-terms
  */
-export interface RESTGetBlockedTermsRequestParams extends RESTPaginationRequestParams {
+export interface RESTGetBlockedTermsQueryParams extends RESTPaginationQueryParams {
     /**
-     * The ID of the broadcaster whose blocked terms you’re getting.
+     * The ID of the broadcaster whose blocked terms you're getting.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that has permission to moderate the broadcaster’s chat room.
+     * The ID of the broadcaster or a user that has permission to moderate the broadcaster's chat room.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the user access token.
      */
     moderator_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#get-blocked-terms
+ * The list of blocked terms.
+ *
+ * @remarks The list is in descending order of when they were created (see the `created_at` timestamp).
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#get-blocked-terms
  */
-export interface RESTGetBlockedTermsResponse extends APIPaginatedResponse<APIBlockedTerm> {}
+export interface RESTGetBlockedTermsResponseBody extends RESTPaginatedResponseBody<APIBlockedTerm> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#add-blocked-term
+ * The query parameters for the *Add Blocked Term* endpoint.
+ *
+ * @remarks Adds a word or phrase to the broadcaster's list of blocked terms.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#add-blocked-term
  */
-export interface RESTPostBlockedTermRequestParams {
+export interface RESTPostBlockedTermQueryParams {
     /**
      * The ID of the broadcaster that owns the list of blocked terms.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that has permission to moderate the broadcaster’s chat room.
+     * The ID of the broadcaster or a user that has permission to moderate the broadcaster's chat room.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the user access token.
      */
     moderator_id: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#add-blocked-term
+ * The request body for the *Add Blocked Term* endpoint.
+ *
+ * @remarks Adds a word or phrase to the broadcaster's list of blocked terms.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#add-blocked-term
  */
 export interface RESTPostBlockedTermRequestBody {
     /**
-     * The word or phrase to block from being used in the broadcaster’s chat room.
+     * The word or phrase to block from being used in the broadcaster's chat room.
      *
-     * @remarks The term must contain a minimum of 2 characters and may contain up to a maximum of 500 characters.
-     * Terms may include a wildcard character (*). The wildcard character must appear at the beginning
-     * or end of a word or set of characters. For example, *foo or foo*.
+     * @remarks The term may contain up to a maximum of 500 characters.
+     * Not counting spaces and wildcard characters, the term must contain a minimum of 2 characters, or 3 characters if
+     * it includes a wildcard character.
+     * Terms may include a wildcard character (`*`).
+     * The wildcard character must appear at the beginning or end of a word or set of characters.
+     * For example, `*foo` or `foo*`.
      * If the blocked term already exists, the response contains the existing blocked term.
      */
     text: string;
 }
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#add-blocked-term
+ * A list that contains the single blocked term that the broadcaster added.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#add-blocked-term
  */
-export interface RESTPostBlockedTermResponse extends APIResponse<APIBlockedTerm> {}
+export interface RESTPostBlockedTermResponseBody extends RESTResponseBody<APIBlockedTerm> {}
 
 /**
- * @see https://dev.twitch.tv/docs/api/reference/#remove-blocked-term
+ * The query parameters for the *Remove Blocked Term* endpoint.
+ *
+ * @remarks Removes the word or phrase from the broadcaster's list of blocked terms.
+ *
+ * @see https://dev.twitch.tv/docs/api/reference/moderation#remove-blocked-term
  */
-export interface RESTDeleteBlockedTermRequestParams {
+export interface RESTDeleteBlockedTermQueryParams {
     /**
      * The ID of the broadcaster that owns the list of blocked terms.
      */
     broadcaster_id: string;
     /**
-     * The ID of the broadcaster or a user that has permission to moderate the broadcaster’s chat room.
+     * The ID of the broadcaster or a user that has permission to moderate the broadcaster's chat room.
      *
-     * @remarks ID must match the **user_id** in the authentication token.
+     * @remarks This ID must match the user ID in the user access token.
      */
     moderator_id: string;
     /**
-     * The ID of the blocked term to remove from the broadcaster’s list of blocked terms.
+     * The ID of the blocked term to remove from the broadcaster's list of blocked terms.
      */
     id: string;
 }

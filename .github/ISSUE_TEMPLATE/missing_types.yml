@@ -1,0 +1,55 @@
+name: Missing types
+description: An endpoint, EventSub subscription type, scope or field of the Twitch Dev Docs has no types yet.
+labels: [enhancement]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping to keep the types complete! The [Twitch Dev Docs](https://dev.twitch.tv/docs/) are the only source of truth – undocumented endpoints or fields can't be added.
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: What is missing?
+      options:
+        - Twitch API endpoint
+        - EventSub subscription type or version
+        - OAuth2 / OIDC flow or scope
+        - Field or enum value of an existing type
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: The name of the endpoint, subscription type, scope or field as the docs call it.
+      placeholder: Get Shared Chat Session, channel.shared_chat.begin (v1), user:read:whispers
+    validations:
+      required: true
+
+  - type: input
+    id: docs-link
+    attributes:
+      label: Twitch Docs
+      description: The link to the section of the Twitch Dev Docs that describes it.
+      placeholder: https://dev.twitch.tv/docs/api/reference/chat#get-shared-chat-session
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Anything else we should know – e.g. whether it is a beta, or an example payload (remove tokens and client secrets).
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to open a pull request for this myself.
+          required: false
