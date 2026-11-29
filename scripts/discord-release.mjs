@@ -7,10 +7,11 @@
 //
 // The message is one container: "<package> <tag>" as the heading linking to the GitHub release, the release notes, link
 // buttons to GitHub and npm and a footer with the release time (a Discord timestamp – every reader sees their own time
-// zone) and the installation command. The notes are regrouped – each section of semantic-release ("Features", "Bug Fixes" …)
-// is a "##" heading, each scope below it ("API", "EventSub" …) a "###" heading, the changes are bullets without the
-// scope. Notes longer than Discord allows to are cut at a line break and link to the full notes. Mentions never ping
-// anyone.
+// zone) and the installation command. The notes are regrouped – each section of semantic-release ("Features", "Bug
+// Fixes" …) is a "##" heading, each scope below it ("API", "EventSub" …) a "###" heading, the changes are bullets
+// without the scope. Notes longer than Discord allows are cut at a line break and link to the full notes. With
+// DISCORD_PING_ROLE_ID set, that role is pinged above the container – it is the only mention that pings, mentions in
+// the notes never ping anyone.
 
 import {readFile} from "node:fs/promises";
 
@@ -28,6 +29,14 @@ const LINK_BUTTON_STYLE = 5;
 // The scopes in this order and with these names, the others alphabetically after them, changes without a scope last.
 const SCOPES = {api: "API", eventsub: "EventSub", authentication: "Authentication"};
 const NO_SCOPE = "General";
+
+// The role to ping (optional, secret DISCORD_PING_ROLE_ID in release.yml) – a Discord ID is a number
+const roleId = process.env.DISCORD_PING_ROLE_ID?.trim() || undefined;
+
+if (roleId && !/^\d+$/.test(roleId)) {
+    console.error(`DISCORD_PING_ROLE_ID is not a Discord ID: ${roleId}`);
+    process.exit(1);
+}
 
 const [file] = process.argv.slice(2);
 
@@ -130,61 +139,74 @@ function fit(notes, limit) {
 const header = `# [${packageName} ${release.tagName}](${release.url})`;
 const time = Number.isNaN(publishedAt) ? "" : `<t:${publishedAt}:f> · `;
 const footer = `-# ${time}\`npm install ${packageName}@latest\``;
+const ping = roleId ? `<@&${roleId}>` : "";
 const notes = fit(
     formatNotes(release.body ?? "") || "Maintenance release without notable changes.",
-    TEXT_LIMIT - header.length - footer.length,
+    TEXT_LIMIT - header.length - footer.length - ping.length,
 );
 
-const message = {
-    flags: IS_COMPONENTS_V2,
-    allowed_mentions: {parse: []},
+const container = {
+    type: CONTAINER,
     components: [
         {
-            type: CONTAINER,
+            type: TEXT_DISPLAY,
+            content: header
+        },
+        {
+            type: SEPARATOR,
+            divider: true,
+            spacing: 1
+        },
+        {
+            type: TEXT_DISPLAY,
+            content: notes
+        },
+        {
+            type: SEPARATOR,
+            divider: true,
+            spacing: 1
+        },
+        {
+            type: ACTION_ROW,
             components: [
                 {
-                    type: TEXT_DISPLAY,
-                    content: header
+                    type: BUTTON,
+                    style: LINK_BUTTON_STYLE,
+                    label: "Release notes",
+                    url:
+                    release.url
                 },
                 {
-                    type: SEPARATOR,
-                    divider: true,
-                    spacing: 1
-                },
-                {
-                    type: TEXT_DISPLAY,
-                    content: notes
-                },
-                {
-                    type: SEPARATOR,
-                    divider: true,
-                    spacing: 1
-                },
-                {
-                    type: ACTION_ROW,
-                    components: [
-                        {
-                            type: BUTTON,
-                            style: LINK_BUTTON_STYLE,
-                            label: "Release notes",
-                            url:
-                            release.url
-                        },
-                        {
-                            type: BUTTON,
-                            style: LINK_BUTTON_STYLE,
-                            label: "npm",
-                            url: npmUrl
-                        },
-                    ],
-                },
-                {
-                    type: TEXT_DISPLAY,
-                    content: footer
+                    type: BUTTON,
+                    style: LINK_BUTTON_STYLE,
+                    label: "npm",
+                    url: npmUrl
                 },
             ],
         },
+        {
+            type: TEXT_DISPLAY,
+            content: footer
+        },
     ],
+};
+
+const message = {
+    flags: IS_COMPONENTS_V2,
+    // Only the role pings – never @everyone, users or roles named in the notes.
+    allowed_mentions: {
+        parse: [],
+        roles: roleId ? [roleId] : [],
+    },
+    components: ping
+        ? [
+            {
+                type: TEXT_DISPLAY,
+                content: ping
+            },
+            container,
+        ]
+        : [container],
 };
 
 process.stdout.write(JSON.stringify(message));
