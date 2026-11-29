@@ -48,6 +48,7 @@
         "lint:check": "eslint .",
         "lint:fix": "eslint --fix .",
         "lint:commits": "commitlint --from origin/main --to HEAD",
+        "release:preview": "node scripts/release-preview.mjs",
         "prepare": "husky"
     },
     "license": "MIT",
@@ -57,7 +58,7 @@
         "@semantic-release/git": "^11.0.1",
         "@typescript-eslint/eslint-plugin": "^8.70.0",
         "@typescript-eslint/parser": "^8.70.0",
-        "conventional-changelog-conventionalcommits": "^10.4.1",
+        "conventional-changelog-conventionalcommits": "^9.3.1",
         "eslint": "^10.10.0",
         "eslint-plugin-unicorn": "^75.0.0",
         "husky": "^9.1.7",
@@ -109,9 +110,9 @@
                 ]
             ],
             "scope-case": [
-                1,
+                2,
                 "always",
-                "pascal-case"
+                "lower-case"
             ]
         }
     }

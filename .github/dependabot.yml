@@ -18,6 +18,12 @@ updates:
       include: scope
     labels:
       - dependencies
+    ignore:
+      # v10 needs conventional-changelog-writer 9, the release notes generator of semantic-release still uses 8 –
+      # the release would fail. Update it together with semantic-release.
+      - dependency-name: conventional-changelog-conventionalcommits
+        update-types:
+          - version-update:semver-major
     groups:
       # All minor and patch updates in one pull request
       dev-dependencies:

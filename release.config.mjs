@@ -44,6 +44,7 @@ export default {
         ["@semantic-release/release-notes-generator", {
             preset: "conventionalcommits",
             presetConfig: {
+                // Hidden types still need a section: their breaking changes are listed anyway, under that heading.
                 types: [
                     {
                         type: "feat",
@@ -63,26 +64,32 @@ export default {
                     },
                     {
                         type: "refactor",
+                        section: "Code Refactoring",
                         hidden: true
                     },
                     {
                         type: "style",
+                        section: "Styles",
                         hidden: true
                     },
                     {
                         type: "test",
+                        section: "Tests",
                         hidden: true
                     },
                     {
                         type: "build",
+                        section: "Build System",
                         hidden: true
                     },
                     {
                         type: "chore",
+                        section: "Chores",
                         hidden: true
                     },
                     {
                         type: "ci",
+                        section: "Continuous Integration",
                         hidden: true
                     },
                 ],
