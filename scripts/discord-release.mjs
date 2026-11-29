@@ -30,7 +30,7 @@ const LINK_BUTTON_STYLE = 5;
 const SCOPES = {api: "API", eventsub: "EventSub", authentication: "Authentication"};
 const NO_SCOPE = "General";
 
-// The role to ping (optional, secret DISCORD_PING_ROLE_ID in release.yml) – a Discord ID is a number
+// The role to ping (optional, variable DISCORD_PING_ROLE_ID in release.yml) – a Discord ID is a number
 const roleId = process.env.DISCORD_PING_ROLE_ID?.trim() || undefined;
 
 if (roleId && !/^\d+$/.test(roleId)) {

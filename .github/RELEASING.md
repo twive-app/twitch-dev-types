@@ -132,7 +132,7 @@ Once per repository. The automation only runs once the workflows are on `main`.
 | `TWIVE_APP_PRIVATE_KEY`   | secret   | the release (the whole `.pem` file)                                 |
 | `CLAUDE_CODE_OAUTH_TOKEN` | secret   | the changelog automation and `claude` issues (`claude setup-token`) |
 | `DISCORD_WEBHOOK_URL`     | secret   | optional: the Discord announcement                                  |
-| `DISCORD_PING_ROLE_ID`    | secret   | optional: the role pinged with the announcement                     |
+| `DISCORD_PING_ROLE_ID`    | variable | optional: the role pinged with the announcement                     |
 
 If the Discord role isn't notified, make it mentionable (*Server Settings → Roles → Allow anyone to @mention this
 role*).
