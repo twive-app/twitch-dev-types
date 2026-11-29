@@ -114,9 +114,9 @@ function formatNotes(body) {
             const groups = [...scopes.keys()]
                 .sort(compareScopes)
                 .map((scope) => `### ${scopeName(scope)}\n${scopes.get(scope).map((change) => `- ${change}`).join("\n")}`);
-            return `## ${title}\n${groups.join("\n")}`;
+            return `## ${title.replace(/^⚠\s*/, "")}\n${groups.join("\n")}`;
         })
-        .join("\n\n");
+        .join("\n");
 }
 
 /**

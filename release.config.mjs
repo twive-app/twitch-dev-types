@@ -5,6 +5,32 @@
 // RELEASE_MAJOR=true for "[major]" in the merge commit or the "major" input of a manual run.
 const major = process.env.RELEASE_MAJOR === "true";
 
+// The main template of conventional-changelog-conventionalcommits v9 – only without the "⚠" in front of
+// "BREAKING CHANGES". The header, commit and footer partials stay the preset's own.
+const mainTemplate = `{{> header}}
+{{#if noteGroups}}
+{{#each noteGroups}}
+
+### {{title}}
+
+{{#each notes}}
+* {{#if commit.scope}}**{{commit.scope}}:** {{/if}}{{text}}
+{{/each}}
+{{/each}}
+{{/if}}
+{{#each commitGroups}}
+
+{{#if title}}
+### {{title}}
+
+{{/if}}
+{{#each commits}}
+{{> commit root=@root}}
+{{/each}}
+{{/each}}
+{{> footer}}
+`;
+
 const releaseRules = major
     // Every commit counts as major: the next version is (X + 1).0.0.
     ? [{
@@ -43,6 +69,9 @@ export default {
         }],
         ["@semantic-release/release-notes-generator", {
             preset: "conventionalcommits",
+            writerOpts: {
+                mainTemplate,
+            },
             presetConfig: {
                 // Hidden types still need a section: their breaking changes are listed anyway, under that heading.
                 types: [
