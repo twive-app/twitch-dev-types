@@ -48,7 +48,7 @@ eventsub/events/             one folder per docs category (conduit.ts, drop.ts, 
 .github/labels.yml           all labels (GitHub standard names + area/automation labels), synced by labels.yml
 .assets/automation-pipeline*.svg  the diagram of AUTOMATION.md (light + dark; text in Neulis Neue as outlines – a
                              text change needs the font, edit both files)
-.github/scripts/             tooling for the workflows (plain Node.js, no deps) – not part of the package
+scripts/                     tooling for the workflows (plain Node.js, no deps) – not part of the package
 .claude/skills/              the skills below – committed, the automation uses them too
 ```
 
@@ -137,7 +137,7 @@ minor, `!`/`BREAKING CHANGE:` → also minor (listed in the notes); `docs:` with
 `vX.Y.Z`, GitHub release with generated notes, npm `latest` via trusted publishing (OIDC, no `NPM_TOKEN`, provenance
 automatic) and the release commit
 `chore(release): vX.Y.Z [skip ci]` on `main` (`@semantic-release/git`, only `package.json`); a new release is
-announced in Discord (`.github/scripts/discord-release.mjs`, secret `DISCORD_WEBHOOK_URL`, optional). No CHANGELOG.md. Never
+announced in Discord (`scripts/discord-release.mjs`, secret `DISCORD_WEBHOOK_URL`, optional). No CHANGELOG.md. Never
 bump the version by hand. Config: `release.config.mjs`. The major version (X) never changes automatically – only
 for a complete rework, via `[major]` in the merge commit or the `major` input of `release.yml`.
 Commit types therefore matter: pick them by what changes for users of the types. Pull requests are merged with a
@@ -152,7 +152,7 @@ Public description with diagram: `.github/AUTOMATION.md` – update it together 
 `twitch-changelog.yml` (daily 05:17 UTC, manual with `since`/`dry_run`), Claude Code CLI with the subscription
 token `CLAUDE_CODE_OAUTH_TOKEN` (no API key) and a fixed tool allowlist per step:
 
-1. **check** – `.github/scripts/twitch-changelog.mjs check` reads the RSS feed and keeps entries on or after
+1. **check** – `scripts/twitch-changelog.mjs check` reads the RSS feed and keeps entries on or after
    `CHANGELOG_SINCE` that touch `api`/`eventsub`/`authentication` and are not yet in `twitch-changelog.json` on the
    branch `automation/state`. Per new entry, one after another:
 2. **analyze** – `/twitch-changelog-sync analyze .twitch-changelog/entry.md`: Claude only writes `changes.json`
@@ -182,7 +182,7 @@ the typings (`Edit(/api/**)` …), no `git mv`, pushes with the token in the URL
 files. `.github/pull_request_template.md` is the contributor checklist.
 
 Test the script locally against a downloaded feed:
-`node .github/scripts/twitch-changelog.mjs check --since 2026-11-24 --state /tmp/state.json --feed ~/Downloads/twitch-change-log.xml`.
+`node scripts/twitch-changelog.mjs check --since 2026-11-24 --state /tmp/state.json --feed ~/Downloads/twitch-change-log.xml`.
 
 ## Open points
 

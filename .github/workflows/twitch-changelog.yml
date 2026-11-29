@@ -73,7 +73,7 @@ jobs:
         env:
           SINCE: ${{ inputs.since || env.CHANGELOG_SINCE }}
         run: |
-          node .github/scripts/twitch-changelog.mjs check --since "$SINCE" --state "$RUNNER_TEMP/state.json" \
+          node scripts/twitch-changelog.mjs check --since "$SINCE" --state "$RUNNER_TEMP/state.json" \
             --output "$RUNNER_TEMP/entries.json"
 
       - name: Upload entries
@@ -122,7 +122,7 @@ jobs:
       BRANCH: twitch-changelog/${{ matrix.date }}
       DATE: ${{ matrix.date }}
       WORK: .twitch-changelog
-      SCRIPT: .github/scripts/twitch-changelog.mjs
+      SCRIPT: scripts/twitch-changelog.mjs
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       # Tools Claude may use – everything else is denied (non-interactive run). Analyze may only write .twitch-changelog/.

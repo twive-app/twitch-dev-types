@@ -2,7 +2,7 @@
 // Used by .github/workflows/release.yml after semantic-release created a new release:
 //
 //   gh release view <tag> --json tagName,body,url,publishedAt > release.json
-//   node .github/scripts/discord-release.mjs release.json > message.json
+//   node scripts/discord-release.mjs release.json > message.json
 //
 // The message is one embed: "<package> <tag>" linking to the GitHub release, the generated release notes (without the
 // version heading, sections in bold) and the install command. Notes longer than Discord allows are cut at a line
@@ -21,7 +21,7 @@ if (!file) {
 }
 
 const release = JSON.parse(await readFile(file, "utf8"));
-const {name: packageName} = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8"));
+const {name: packageName} = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const version = release.tagName.replace(/^v/, "");
 
 /**

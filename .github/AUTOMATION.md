@@ -34,7 +34,7 @@ maintainer. The diagram lives in `.assets/automation-pipeline.svg` (light) and `
 
 ### 1. Check – `twitch-changelog.yml`, daily at 05:17 UTC
 
-[`scripts/twitch-changelog.mjs`](scripts/twitch-changelog.mjs) `check` reads the RSS feed
+[`scripts/twitch-changelog.mjs`](../scripts/twitch-changelog.mjs) `check` reads the RSS feed
 (`https://dev.twitch.tv/docs/rss/change-log.xml`, one item per day) and keeps the entries that
 
 - link to `/docs/api/`, `/docs/eventsub/` or `/docs/authentication/` (or name one of these areas when they link to
@@ -194,12 +194,12 @@ new entries without running Claude.
 | `.github/workflows/claude-issue.yml`                     | community issues labeled `claude` → pull request or answer                                                                             |
 | `.github/labels.yml`, `.github/workflows/labels.yml`     | all labels with colors and descriptions, synced to GitHub (renames via `aliases`, never deletes)                                       |
 | `.github/pull_request_template.md`                       | checklist for contributors (docs link, commit types)                                                                                   |
-| `.github/scripts/twitch-changelog.mjs`                   | feed parsing and filtering, validation, issue and pull request bodies, state (`check`, `entry`, `issues`, `status`, `pr-body`, `mark`) |
+| `scripts/twitch-changelog.mjs`                           | feed parsing and filtering, validation, issue and pull request bodies, state (`check`, `entry`, `issues`, `status`, `pr-body`, `mark`) |
 | `.claude/skills/twitch-changelog-sync/SKILL.md`          | what Claude does in `analyze`, `apply`, `issue` (and interactively)                                                                    |
 | `CLAUDE.md`, `.claude/skills/*`                          | the conventions Claude follows (naming, type rules, JSDoc, docs access)                                                                |
 | `.github/workflows/ci.yml`                               | ESLint, typecheck, build – also for the automation's pull requests; commitlint for every pull request                                  |
 | `.github/workflows/release.yml`, `release.config.mjs`    | semantic-release                                                                                                                       |
-| `.github/scripts/discord-release.mjs`                    | the Discord message of a new release (embed with the release notes)                                                                    |
+| `scripts/discord-release.mjs`                            | the Discord message of a new release (embed with the release notes)                                                                    |
 | `twitch-changelog.json` on the branch `automation/state` | processed entries – the memory of the automation                                                                                       |
 | `.twitch-changelog/` (gitignored)                        | working files of a run: `entry.md`, `changes.json`, issues, notes                                                                      |
 
@@ -228,5 +228,5 @@ Scheduled workflows only run from the default branch – the automation starts o
 - **Pause it:** disable the workflow under *Actions → Twitch Changelog → ⋯ → Disable workflow*.
 - **Apply an entry locally:** `/twitch-changelog-sync 2026-11-24` in Claude Code – same skill, but you commit.
 - **Test the script:**
-  `node .github/scripts/twitch-changelog.mjs check --since 2026-11-24 --state /tmp/state.json --feed twitch-change-log.xml`
+  `node scripts/twitch-changelog.mjs check --since 2026-11-24 --state /tmp/state.json --feed twitch-change-log.xml`
   (download the feed first – it needs no other dependencies).
