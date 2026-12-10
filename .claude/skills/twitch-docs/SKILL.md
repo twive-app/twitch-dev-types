@@ -17,10 +17,13 @@ always derivable from the title (e.g. "Shoutout Received" → `#channel-shoutout
 
 ## Getting the content
 
-- `WebFetch` only returns summaries – fine for a quick look, not for field-by-field work.
-- **Default** (GitHub Actions, Claude Code on your machine): fetch the `.md` pages directly, e.g.
-  `curl -fsSL https://dev.twitch.tv/docs/eventsub/reference/automod.md`, and save large pages to a file instead of
-  printing them.
+- **Default** (GitHub Actions, Claude Code on your machine): download the `.md` page into the working folder and read
+  it with Read/Grep:
+  `curl -fsSL https://dev.twitch.tv/docs/eventsub/reference/automod.md -o .twitch-changelog/docs/automod.md`
+  In GitHub Actions only this exact form is allowed – **one `curl -fsSL https://dev.twitch.tv/…` per command, no
+  pipes (`|`), no `&&`, no `>`, no other flags**. Anything else is denied and the run goes on without the docs.
+- `WebFetch` (allowed for `dev.twitch.tv`) only returns summaries – a fallback when `curl` fails, never enough for
+  field-by-field work. If you couldn't read a docs page at all, say so in the notes for the reviewer.
 - **When the shell can't reach `dev.twitch.tv`** (sandbox or proxy, e.g. a 403): use a browser tool if one is
   available – open any `dev.twitch.tv` page and run `await (await fetch("/docs/….md")).text()` in it (same origin).
   For large amounts (whole areas, ~1 MB) parse in the browser and download the result as a file (ask the user
