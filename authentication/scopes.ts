@@ -95,6 +95,13 @@ export enum AccessTokenScopes {
      */
     ChannelManagePolls = "channel:manage:polls",
     /**
+     * Manage Custom Power-ups on a channel.
+     *
+     * @remarks Twitch API: Create Custom Power-up, Update Custom Power-up, Delete Custom Power-up, Get Custom Power-up.
+     * EventSub: Channel Custom Power-ups Redemption Add.
+     */
+    ChannelManagePowerUps = "channel:manage:power_ups",
+    /**
      * Manage a channel's Channel Points Predictions.
      *
      * @remarks Twitch API: Get Predictions, Create Prediction, End Prediction.

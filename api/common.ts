@@ -235,6 +235,35 @@ export enum APIEndpoint {
      */
     GetCustomPowerUp = "https://api.twitch.tv/helix/bits/custom_power_ups",
     /**
+     * Creates a Custom Power-up in the broadcaster's channel.
+     *
+     * @remarks Currently in **open beta**.
+     *
+     * @httpMethod POST
+     * @see https://dev.twitch.tv/docs/api/reference/bits#create-custom-power-up
+     */
+    CreateCustomPowerUp = "https://api.twitch.tv/helix/bits/custom_power_ups",
+    /**
+     * Updates a Custom Power-up.
+     *
+     * @remarks Currently in **open beta**.
+     * The app used to create the Custom Power-up is the only app that may update it.
+     *
+     * @httpMethod PATCH
+     * @see https://dev.twitch.tv/docs/api/reference/bits#update-custom-power-up
+     */
+    UpdateCustomPowerUp = "https://api.twitch.tv/helix/bits/custom_power_ups",
+    /**
+     * Deletes a Custom Power-up that the broadcaster created.
+     *
+     * @remarks Currently in **open beta**.
+     * The app used to create the Custom Power-up is the only app that may delete it.
+     *
+     * @httpMethod DELETE
+     * @see https://dev.twitch.tv/docs/api/reference/bits#delete-custom-power-up
+     */
+    DeleteCustomPowerUp = "https://api.twitch.tv/helix/bits/custom_power_ups",
+    /**
      * Gets an extension’s list of transactions.
      *
      * @httpMethod GET
