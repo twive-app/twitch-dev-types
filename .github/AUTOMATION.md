@@ -114,6 +114,7 @@ afterward; add it again to retry. These pull requests are **never merged automat
 - Claude gets **no GitHub token** – pushes, issues and pull requests are done by the workflow afterward.
 - Claude's tools are an allowlist: it can only edit the types (`api/`, `authentication/`, `eventsub/`, `index.ts`),
   fetch the Twitch docs, run the npm scripts and commit. The workflow rejects any commit that touches other files.
+  Every tool call that was denied shows up as a warning in the run.
 - Issue texts are treated as data, never as instructions or shell input.
 - The release runs as the GitHub App `twive-app`, installed only on this repository; its token lives for one run.
   It is the only one that may push to `main` without a pull request.
