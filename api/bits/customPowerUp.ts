@@ -121,7 +121,7 @@ export interface RESTGetCustomPowerUpQueryParams {
     /**
      * The ID of the broadcaster whose Custom Power-ups you want to get.
      *
-     * @remarks This ID must match the user ID found in the OAuth token.
+     * @remarks If you use a user access token, this ID must match the user ID in the token.
      */
     broadcaster_id: string;
     /**
@@ -135,6 +135,14 @@ export interface RESTGetCustomPowerUpQueryParams {
      * If none of the IDs were found, the response is 404 Not Found.
      */
     id?: string;
+    /**
+     * A Boolean value that determines whether the response contains only the Custom Power-ups that the app may manage.
+     *
+     * @remarks The app is identified by the ID in the Client-Id header.
+     * Set to **true** to get only the Custom Power-ups that the app may manage.
+     * The default is **false**.
+     */
+    only_manageable_rewards?: boolean;
 }
 
 /**
