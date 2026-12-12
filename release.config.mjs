@@ -144,6 +144,8 @@ export default {
         }],
         ["@semantic-release/github", {
             releasedLabels: ["released"],
+            // No "included in version …" comment on Dependabot pull requests – only on issues and the other ones.
+            successCommentCondition: "<% return issue.user?.login !== 'dependabot[bot]'; %>",
         }],
     ],
 };
