@@ -139,6 +139,14 @@ export interface ChannelChatNotificationSub {
      * The number of months the subscription is for.
      */
     duration_months: number;
+    /**
+     * Whether the notice is for the start of a free trial.
+     *
+     * @remarks Is **true** if the user started a free trial.
+     * A trial start is usually a `sub` notice, but it's a `resub` notice if the user subscribed to the channel
+     * before through Prime or a gift.
+     */
+    is_free_trial: boolean;
 }
 
 /**
@@ -197,6 +205,14 @@ export interface ChannelChatNotificationResub {
      * @remarks Is **null** if `is_gift` is **false** or the gift was anonymous.
      */
     gifter_user_login: string|null;
+    /**
+     * Whether the notice is for the start of a free trial.
+     *
+     * @remarks Is **true** if the user started a free trial.
+     * A trial start is usually a `sub` notice, but it's a `resub` notice if the user subscribed to the channel
+     * before through Prime or a gift.
+     */
+    is_free_trial: boolean;
 }
 
 /**
