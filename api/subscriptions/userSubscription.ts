@@ -38,6 +38,13 @@ export interface APIUserSubscription {
      */
     gifter_name: string;
     /**
+     * A Boolean value that determines whether the subscription is in a free trial.
+     *
+     * @remarks Is **true** while the user is in the free trial period,
+     * and **false** once the user pays for the subscription.
+     */
+    is_free_trial: boolean;
+    /**
      * A Boolean value that determines whether the subscription is a gift subscription.
      *
      * @remarks Is **true** if the subscription was gifted.
