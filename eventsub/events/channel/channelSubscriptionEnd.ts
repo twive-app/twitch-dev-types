@@ -23,4 +23,11 @@ export interface ChannelSubscriptionEndEvent extends EventUser, EventBroadcaster
      * Whether the subscription was a gift.
      */
     is_gift: boolean;
+    /**
+     * Whether the subscription that ended was a free trial the user never paid for.
+     *
+     * @remarks Is **true** if the trial ended or was canceled before the first payment.
+     * Is **false** if the user paid at least once, including a trial that converted and was later refunded.
+     */
+    is_free_trial: boolean;
 }

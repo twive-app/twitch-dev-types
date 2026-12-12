@@ -24,4 +24,11 @@ export interface ChannelSubscribeEvent extends EventUser, EventBroadcaster {
      * Whether the subscription is a gift.
      */
     is_gift: boolean;
+    /**
+     * Whether the subscription starts as a free trial.
+     *
+     * @remarks Is **true** if the user started a free trial.
+     * The notification is sent when the trial starts, before the user's first payment.
+     */
+    is_free_trial: boolean;
 }
