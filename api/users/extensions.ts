@@ -111,6 +111,9 @@ export type APIUserActiveExtensionsList = {
     [key in Exclude<APIUserExtensionType, APIUserExtensionType.Mobile>]: {
         /**
          * The key is a sequential number beginning with 1.
+         *
+         * @remarks For the **component** type, the dictionary always contains the keys 1, 2 and 3, one for each
+         * component slot (a broadcaster can activate up to three component extensions).
          */
         [key: string]: APIUserActiveExtension;
     };
