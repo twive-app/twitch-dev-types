@@ -587,7 +587,7 @@ export enum APIEndpoint {
      */
     UpdateDropsEntitlements = "https://api.twitch.tv/helix/entitlements/drops",
     /**
-     * Gets the specified configuration segment from the specified extension.
+     * Gets one or more configuration segments that your extension stored in the Extension Configuration Service.
      *
      * @httpMethod GET
      * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-configuration-segment
@@ -615,14 +615,16 @@ export enum APIEndpoint {
      */
     SendExtensionPubSubMessage = "https://api.twitch.tv/helix/extensions/pubsub",
     /**
-     * Gets a list of broadcasters that are streaming live and have installed or activated the extension.
+     * Gets a list of broadcasters that are streaming live and have activated the released version of the extension.
      *
      * @httpMethod GET
      * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-live-channels
      */
     GetExtensionLiveChannels = "https://api.twitch.tv/helix/extensions/live",
     /**
-     * Gets an extension’s list of shared secrets.
+     * Gets the extension's current shared secrets.
+     *
+     * @remarks Expired secrets aren't included.
      *
      * @httpMethod GET
      * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-secrets

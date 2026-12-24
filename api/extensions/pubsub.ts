@@ -5,19 +5,24 @@
  */
 export enum APIExtensionPubSubMessageTargets {
     /**
-     * Sends the message to all viewers of the broadcaster's channel.
+     * Sends the message to every viewer of the extension on the channel in *broadcaster_id*.
      */
     Broadcast = "broadcast",
     /**
-     * Sends the message to all channels where the extension is active.
+     * Sends the message to every channel where your extension is active.
+     *
+     * @remarks Set *is_global_broadcast* to **true** and the JWT's `channel_id` field to *all*.
      */
     Global = "global",
 }
 
 /**
- * A whisper target in the format `whisper-<user-id>`, where `<user-id>` is the ID of the user to send the message to.
+ * A whisper target in the format `whisper-<opaque_user_id>`.
  *
- * @example "whisper-123456789"
+ * @remarks Sends the message to one viewer on the channel in *broadcaster_id*.
+ * Use the viewer's opaque user ID, which is the `opaque_user_id` field in their JWT and the `userId` passed to the
+ * onAuthorized callback.
+ * @example "whisper-U123456789"
  *
  * @see https://dev.twitch.tv/docs/api/reference/extensions#send-extension-pubsub-message
  */
@@ -55,6 +60,7 @@ export interface RESTPostExtensionPubSubMessageRequestBody {
      *
      * @remarks The message can be a plain-text string or a string-encoded JSON object.
      * The message is limited to a maximum of 5 KB.
+     * Every message is delivered with the content type `application/json`, even if it's plain text.
      */
     message: string;
 }
