@@ -33,9 +33,9 @@ export interface APIExtensionConfigurationSegment {
     /**
      * The ID of the broadcaster that installed the extension.
      * 
-     * @remarks The object includes this field only if the segment query parameter is set to developer or broadcaster.
+     * @remarks Is an empty string if `segment` is global.
      */
-    broadcaster_id?: string;
+    broadcaster_id: string;
     /**
      * The contents of the segment.
      * 
