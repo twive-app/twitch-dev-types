@@ -200,37 +200,38 @@ export interface APIExtensionView {
 /**
  * Describes all views-related information such as how the extension is displayed on mobile devices.
  *
+ * @remarks The object includes only the views that the extension supports.
  * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
 export interface APIExtensionViews {
     /**
      * Describes how the extension is displayed on mobile devices.
      */
-    mobile: APIExtensionMobileView;
+    mobile?: APIExtensionMobileView;
     /**
      * Describes how the extension is rendered if the extension may be activated as a panel extension.
      */
-    panel: APIExtensionPanelView;
+    panel?: APIExtensionPanelView;
     /**
      * Describes how the extension is rendered if the extension may be activated as a video-overlay extension.
      */
-    video_overlay: APIExtensionView;
+    video_overlay?: APIExtensionView;
     /**
      * Describes how the extension is rendered if the extension may be activated as a video-component extension.
      */
-    component: APIExtensionComponentView;
+    component?: APIExtensionComponentView;
     /**
      * Describes the view that is shown to broadcasters while they are configuring your extension within the Extension
      * Manager.
      */
-    config: APIExtensionView;
+    config?: APIExtensionView;
     /**
      * Describes the view that is shown to broadcasters in the Live module of the dashboard.
      *
      * @remarks The `viewer_url` is used for actions that broadcasters take while the extension is active,
      * such as creating a new poll.
      */
-    live_config: APIExtensionView;
+    live_config?: APIExtensionView;
 }
 
 /**
