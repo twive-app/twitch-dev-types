@@ -615,7 +615,7 @@ export enum APIEndpoint {
      */
     SendExtensionPubSubMessage = "https://api.twitch.tv/helix/extensions/pubsub",
     /**
-     * Gets a list of broadcasters that are streaming live and have installed or activated the extension.
+     * Gets a list of broadcasters that are streaming live and have activated the released version of the extension.
      *
      * @httpMethod GET
      * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-live-channels

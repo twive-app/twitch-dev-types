@@ -141,7 +141,9 @@ export interface RESTPutExtensionConfigurationSegmentRequestBody {
  */
 export interface RESTPutExtensionRequiredConfigurationQueryParams {
     /**
-     * The ID of the broadcaster that installed the extension on their channel.
+     * The ID of the broadcaster whose channel the extension will be activated on.
+     *
+     * @remarks The request succeeds even if the broadcaster hasn't installed the extension yet.
      */
     broadcaster_id: string;
 }
@@ -164,6 +166,9 @@ export interface RESTPutExtensionRequiredConfigurationRequestBody {
     extension_version: string;
     /**
      * The required_configuration string to use with the extension.
+     *
+     * @remarks Must exactly match the **Required Per Channel Configuration** string set for the version in
+     * `extension_version`.
      */
     required_configuration: string;
 }

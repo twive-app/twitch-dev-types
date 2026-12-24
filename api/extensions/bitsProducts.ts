@@ -70,9 +70,11 @@ export interface APIExtensionBitsProduct {
  */
 export interface RESTGetExtensionBitsProductsQueryParams {
     /**
-     * A Boolean value that determines whether to include disabled or expired Bits products in the response.
+     * A Boolean value that determines whether to include expired Bits products in the response.
      *
-     * @remarks The default is **false**.
+     * @remarks Expired products are products whose expiration date is in the past; the Extensions console shows them as
+     * Deprecated.
+     * The default is **false**.
      */
     should_include_all?: boolean;
 }
@@ -81,7 +83,7 @@ export interface RESTGetExtensionBitsProductsQueryParams {
  * A list of Bits products that the extension created.
  *
  * @remarks The list is in ascending SKU order.
- * The list is empty if the extension hasn't created any products, or they're all expired or disabled.
+ * The list is empty if the extension hasn't created any products, or they're all expired.
  *
  * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-bits-products
  */
@@ -91,6 +93,9 @@ export interface RESTGetExtensionBitsProductsResponseBody extends RESTResponseBo
  * The request body for the *Update Extension Bits Product* endpoint.
  *
  * @remarks Adds or updates a Bits product that the extension created.
+ * Each request replaces the whole product, so include every field each time you update a product.
+ * If omitted, `in_development` and `is_broadcast` are reset to **false** and `expiration` is removed, which makes an
+ * expired/deprecated product available again.
  *
  * @see https://dev.twitch.tv/docs/api/reference/extensions#update-extension-bits-product
  */
@@ -125,7 +130,7 @@ export interface RESTPutExtensionBitsProductRequestBody {
     /**
      * The date and time, in RFC3339 format, when the product expires.
      *
-     * @remarks If not set, the product does not expire.
+     * @remarks If not set, the product does not expire, and any expiration the product had is removed.
      * To disable the product, set the expiration date to a date in the past.
      */
     expiration?: string;
