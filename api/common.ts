@@ -587,7 +587,7 @@ export enum APIEndpoint {
      */
     UpdateDropsEntitlements = "https://api.twitch.tv/helix/entitlements/drops",
     /**
-     * Gets the specified configuration segment from the specified extension.
+     * Gets one or more configuration segments that your extension stored in the Extension Configuration Service.
      *
      * @httpMethod GET
      * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-configuration-segment
