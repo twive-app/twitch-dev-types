@@ -622,7 +622,9 @@ export enum APIEndpoint {
      */
     GetExtensionLiveChannels = "https://api.twitch.tv/helix/extensions/live",
     /**
-     * Gets an extension’s list of shared secrets.
+     * Gets the extension's current shared secrets.
+     *
+     * @remarks Expired secrets aren't included.
      *
      * @httpMethod GET
      * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extension-secrets
