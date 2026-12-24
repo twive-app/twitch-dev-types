@@ -386,7 +386,7 @@ export interface RESTGetExtensionsResponseBody extends RESTResponseBody<APIExten
 /**
  * The query parameters for the *Get Released Extensions* endpoint.
  *
- * @remarks Gets information about a released extension.
+ * @remarks Returns the extension if its `state` is Released.
  *
  * @see https://dev.twitch.tv/docs/api/reference/extensions#get-released-extensions
  */
@@ -399,6 +399,8 @@ export interface RESTGetReleasedExtensionsQueryParams {
      * The version of the extension to get.
      *
      * @remarks If not specified, it returns the released version.
+     * If specified, it must be the currently released version; any other version, including one that was released
+     * before, returns 401 Unauthorized.
      */
     extension_version?: string;
 }
@@ -406,6 +408,11 @@ export interface RESTGetReleasedExtensionsQueryParams {
 /**
  * A list that contains the specified extension.
  *
+ * @remarks For this endpoint, `can_install` determines whether broadcasters can install the extension without being
+ * on an allowlist.
+ * It is **false** if the version has a Streamer Allowlist (configured on Twitch's
+ * {@link https://dev.twitch.tv/console/extensions developer site} under Extensions -> Extension -> Version -> Access).
+ * This endpoint doesn't check whether a specific broadcaster is on the allowlist.
  * @see https://dev.twitch.tv/docs/api/reference/extensions#get-released-extensions
  */
 export interface RESTGetReleasedExtensionsResponseBody extends RESTResponseBody<APIExtension> {}
