@@ -31,7 +31,9 @@ export enum APIExtensionState {
      */
     Approved = "Approved",
     /**
-     * The extension's assets were uploaded.
+     * Hosted Test.
+     *
+     * @remarks The version's files are uploaded and served from the Twitch CDN for testing.
      */
     AssetsUploaded = "AssetsUploaded",
     /**
@@ -39,7 +41,7 @@ export enum APIExtensionState {
      */
     Deleted = "Deleted",
     /**
-     * The extension is deprecated.
+     * A previously released version that a newer release replaced.
      */
     Deprecated = "Deprecated",
     /**
@@ -47,7 +49,9 @@ export enum APIExtensionState {
      */
     InReview = "InReview",
     /**
-     * The extension is in testing.
+     * Local Test.
+     *
+     * @remarks The version's files are served from its Testing Base URI.
      */
     InTest = "InTest",
     /**
@@ -111,6 +115,8 @@ export interface APIExtensionPanelView {
     height: number;
     /**
      * A Boolean value that determines whether the extension can link to non-Twitch domains.
+     *
+     * @remarks Is **true** if `allowlisted_panel_urls` isn't empty.
      */
     can_link_external_content: boolean;
 }
@@ -152,11 +158,15 @@ export interface APIExtensionComponentView {
      */
     scale_pixels?: number;
     /**
-     * The height as a percent of the maximum height of a video component extension. Values are between 1% - 100%.
+     * The height as a percent of the maximum height of a video component extension, multiplied by 100.
+     *
+     * @remarks Values are between 100 and 10000; for example, 5333 means 53.33%.
      */
     target_height: number;
     /**
      * A Boolean value that determines whether the extension can link to non-Twitch domains.
+     *
+     * @remarks Twitch sets this value; you can't change it.
      */
     can_link_external_content: boolean;
     /**
@@ -193,6 +203,9 @@ export interface APIExtensionView {
     viewer_url: string;
     /**
      * A Boolean value that determines whether the extension can link to non-Twitch domains.
+     *
+     * @remarks For `config` and `live_config`, it is **true** if `allowlisted_config_urls` isn't empty.
+     * For `video_overlay`, Twitch sets this value; you can't change it.
      */
     can_link_external_content: boolean;
 }
@@ -200,37 +213,39 @@ export interface APIExtensionView {
 /**
  * Describes all views-related information such as how the extension is displayed on mobile devices.
  *
+ * @remarks The object includes only the views that the extension supports.
  * @see https://dev.twitch.tv/docs/api/reference/extensions#get-extensions
  */
 export interface APIExtensionViews {
     /**
      * Describes how the extension is displayed on mobile devices.
      */
-    mobile: APIExtensionMobileView;
+    mobile?: APIExtensionMobileView;
     /**
      * Describes how the extension is rendered if the extension may be activated as a panel extension.
      */
-    panel: APIExtensionPanelView;
+    panel?: APIExtensionPanelView;
     /**
      * Describes how the extension is rendered if the extension may be activated as a video-overlay extension.
      */
-    video_overlay: APIExtensionView;
+    video_overlay?: APIExtensionView;
     /**
      * Describes how the extension is rendered if the extension may be activated as a video-component extension.
      */
-    component: APIExtensionComponentView;
+    component?: APIExtensionComponentView;
     /**
      * Describes the view that is shown to broadcasters while they are configuring your extension within the Extension
      * Manager.
      */
-    config: APIExtensionView;
+    config?: APIExtensionView;
     /**
-     * Describes the view that is shown to broadcasters in the Live module of the dashboard.
+     * Describes the view that is shown to broadcasters in a pop-out window when they open the extension's Quick Action
+     * in the Creator Dashboard.
      *
      * @remarks The `viewer_url` is used for actions that broadcasters take while the extension is active,
      * such as creating a new poll.
      */
-    live_config: APIExtensionView;
+    live_config?: APIExtensionView;
 }
 
 /**
@@ -250,13 +265,12 @@ export interface APIExtension {
      */
     bits_enabled: boolean;
     /**
-     * A Boolean value that determines whether a user can install the extension on their channel.
-     * 
-     * @remarks Is **true** if a user can install the extension.
-     * Typically, this is set to **false** if the extension is currently in testing mode
-     * and requires users to be allowlisted (the allowlist is configured on Twitch’s
-     * {@link https://dev.twitch.tv/console/extensions developer site} under the Extensions -> Extension -> Version ->
-     * Access).
+     * A Boolean value that determines whether the user in the JWT's `user_id` field can install this version of the
+     * extension on their channel.
+     *
+     * @remarks Is **false** if the version is Deprecated, Rejected, or Deleted, or if the version has a Streamer
+     * Allowlist (configured on Twitch's {@link https://dev.twitch.tv/console/extensions developer site} under
+     * Extensions -> Extension -> Version -> Access) that doesn't include the user.
      */
     can_install: boolean;
     /**
@@ -278,14 +292,15 @@ export interface APIExtension {
      */
     has_chat_support: boolean;
     /**
-     * A URL to the default icon that’s displayed in the Extensions directory.
+     * A URL to the extension's Logo Image (100x100), which is displayed in the Extensions directory.
      */
     icon_url: string;
     /**
-     * A dictionary that contains URLs to different sizes of the default icon.
-     * 
-     * @remarks The dictionary’s key identifies the icon’s size (for example, 24x24),
-     * and the dictionary’s value contains the URL to the icon.
+     * A dictionary that contains URLs to the extension's images.
+     *
+     * @remarks The key identifies the image's size, and the value contains the image's URL.
+     * The possible keys are `24x24` (Taskbar Icon Image), `100x100` (Logo Image), and `300x200` (Discovery Image).
+     * A key is included only if that image was uploaded.
      */
     icon_urls: Map<string, string>;
     /**
@@ -340,15 +355,19 @@ export interface APIExtension {
      */
     views: APIExtensionViews;
     /**
-     * Allowlisted configuration URLs for displaying the extension
-     * (the allowlist is configured on Twitch’s {@link https://dev.twitch.tv/console/extensions developer site}
-     * under the Extensions -> Extension -> Version -> Capabilities).
+     * The URLs that the extension's config and live config views may link to.
+     *
+     * @remarks If this list isn't empty, `can_link_external_content` is **true** for those views.
+     * The allowlist is configured on Twitch's {@link https://dev.twitch.tv/console/extensions developer site}
+     * under Extensions -> Extension -> Version -> Capabilities.
      */
     allowlisted_config_urls: string[];
     /**
-     * Allowlisted panel URLs for displaying the extension
-     * (the allowlist is configured on Twitch’s {@link https://dev.twitch.tv/console/extensions developer site}
-     * under the Extensions -> Extension -> Version -> Capabilities).
+     * The URLs that the extension's panel view may link to.
+     *
+     * @remarks If this list isn't empty, `can_link_external_content` is **true** for the panel view.
+     * The allowlist is configured on Twitch's {@link https://dev.twitch.tv/console/extensions developer site}
+     * under Extensions -> Extension -> Version -> Capabilities.
      */
     allowlisted_panel_urls: string[];
 }
@@ -363,6 +382,8 @@ export interface APIExtension {
 export interface RESTGetExtensionsQueryParams {
     /**
      * The ID of the extension to get.
+     *
+     * @remarks Must match the client ID in the Client-Id header.
      */
     extension_id: string;
     /**
@@ -385,7 +406,7 @@ export interface RESTGetExtensionsResponseBody extends RESTResponseBody<APIExten
 /**
  * The query parameters for the *Get Released Extensions* endpoint.
  *
- * @remarks Gets information about a released extension.
+ * @remarks Returns the extension if its `state` is Released.
  *
  * @see https://dev.twitch.tv/docs/api/reference/extensions#get-released-extensions
  */
@@ -398,6 +419,8 @@ export interface RESTGetReleasedExtensionsQueryParams {
      * The version of the extension to get.
      *
      * @remarks If not specified, it returns the released version.
+     * If specified, it must be the currently released version; any other version, including one that was released
+     * before, returns 401 Unauthorized.
      */
     extension_version?: string;
 }
@@ -405,6 +428,11 @@ export interface RESTGetReleasedExtensionsQueryParams {
 /**
  * A list that contains the specified extension.
  *
+ * @remarks For this endpoint, `can_install` determines whether broadcasters can install the extension without being
+ * on an allowlist.
+ * It is **false** if the version has a Streamer Allowlist (configured on Twitch's
+ * {@link https://dev.twitch.tv/console/extensions developer site} under Extensions -> Extension -> Version -> Access).
+ * This endpoint doesn't check whether a specific broadcaster is on the allowlist.
  * @see https://dev.twitch.tv/docs/api/reference/extensions#get-released-extensions
  */
 export interface RESTGetReleasedExtensionsResponseBody extends RESTResponseBody<APIExtension> {}
