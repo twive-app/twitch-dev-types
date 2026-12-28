@@ -43,6 +43,26 @@ const mainTemplate = `{{> header}}
 {{> footer}}
 `;
 
+/**
+ * Removes git trailers ("Co-Authored-By: …", "Signed-off-by: …") from the breaking change notes – the commit parser
+ * adds every line below the "BREAKING CHANGE:" footer to the note.
+ *
+ * @param {object} context The template context of conventional-changelog-writer
+ * @returns {object}
+ */
+function removeTrailers(context) {
+    return {
+        ...context,
+        noteGroups: context.noteGroups.map((group) => ({
+            ...group,
+            notes: group.notes.map((note) => ({
+                ...note,
+                text: note.text.replace(/^[\w-]+-by: .*$/gim, "").trim(),
+            })),
+        })),
+    };
+}
+
 const releaseRules = major
     // Every commit counts as major: the next version is (X + 1).0.0.
     ? [{
@@ -84,6 +104,7 @@ export default {
             writerOpts: {
                 headerPartial,
                 mainTemplate,
+                finalizeContext: removeTrailers,
             },
             presetConfig: {
                 // Hidden types still need a section: their breaking changes are listed anyway, under that heading.
